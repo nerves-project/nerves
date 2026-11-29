@@ -49,6 +49,14 @@ config :nerves_leds, names: [
 ]
 ```
 
+## Pruning compiled-time only BEAM Files
+
+Ideally compile-time dependencies are declared `runtime: false` in the
+`mix.exs`. When libraries have both compile-time and run-time modules, Nerves
+can prune the unneeded modules. By default, Nerves V1 systems remove all modules
+under the `Mix` namespace. Configure `:nerves, :prune_beams` to change this. See
+`Nerves.BuildAction.PruneBeams`.
+
 ## Root Filesystem Overlays
 
 Sometimes, you want to ship additional files and configurations with your

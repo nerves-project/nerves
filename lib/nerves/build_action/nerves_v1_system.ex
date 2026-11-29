@@ -75,6 +75,7 @@ defmodule Nerves.BuildAction.NervesV1System do
         {Nerves.BuildAction.SortApps, []},
         {Nerves.BuildAction.AppModes, []},
         Nerves.BuildAction.Trimmer,
+        Nerves.BuildAction.PruneBeams,
         Nerves.BuildAction.CheckExecutables,
         Nerves.BuildAction.StripAll,
         {Nerves.BuildAction.Rootfs, []},
