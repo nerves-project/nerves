@@ -17,8 +17,7 @@ defmodule Mix.Tasks.Compile.NervesPackage do
   use Mix.Task.Compiler
 
   @impl true
-  @spec run(any()) :: :ok
   def run(_args) do
-    :ok
+    {:ok, []}
   end
 end

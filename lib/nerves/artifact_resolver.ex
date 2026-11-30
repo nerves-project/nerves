@@ -64,9 +64,7 @@ defmodule Nerves.ArtifactResolver do
 
   @doc false
   @spec download_file!(BuildPlan.package_info(), map()) :: Path.t()
-  def download_file!(package, download) do
-    path = download.archive_path
-
+  def download_file!(package, %{archive_path: path} = download) when is_binary(path) do
     archive? =
       Enum.any?(package.extractors, fn {:untar, options} ->
         Keyword.fetch!(options, :source) == path
