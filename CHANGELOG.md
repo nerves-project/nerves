@@ -5,6 +5,16 @@
 
 # Changelog
 
+## v2.0.0-pre.11 - 2026-12-01
+
+* Changes
+  * Prune the `Mix` namespace from firmware. These are compile-time only modules
+    that are becoming more and more common with libraries that mix compile-time
+    and runtime code (like when they use Igniter). See
+    `Nerves.BuildAction.PruneBeams` and guides for disabling or add more
+    modules.
+  * Allow Elixir 1.21.0-rc.0 to be used without warnings
+
 ## v2.0.0-pre.10 - 2026-11-13
 
 * Changes
