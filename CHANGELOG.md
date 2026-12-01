@@ -5,6 +5,11 @@
 
 # Changelog
 
+## v1.15.2 - 2026-12-01
+
+* Changes
+  * Allow Elixir 1.21.0-rc.0 to be used without warnings
+
 ## v1.15.1 - 2026-10-24
 
 * Changes
