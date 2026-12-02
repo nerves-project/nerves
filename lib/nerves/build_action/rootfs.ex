@@ -207,8 +207,13 @@ defmodule Nerves.BuildAction.Rootfs do
 
   # Squashfs-tools 4.6.1: use `-all-time 0 -mkfs-time 0` for reproducible builds
   # Squashfs-tools 4.7.4: can use `-repro 0` for reproducible builds
+  #
+  # IMPORTANT: Match Nerves 1's mksquashfs defaults: no tail packing and an NFS export table.
+  #            This is unfortunate, but needed for compatibility with older
+  #            U-Boot versions. Yes, the older U-Boot versions used the export
+  #            table.
   defp default_rootfs_flags(:squashfs),
-    do: ["-mkfs-time", "0", "-all-time", "0", "-no-xattrs", "-quiet"]
+    do: ["-mkfs-time", "0", "-all-time", "0", "-no-xattrs", "-quiet", "-no-tailends", "-exports"]
 
   # EROFS defaults:
   # -b 4096  -> U-Boot's EROFS support doesn't support 16KB so this is a safer default
