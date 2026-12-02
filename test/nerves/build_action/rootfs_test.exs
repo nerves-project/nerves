@@ -55,7 +55,8 @@ defmodule Nerves.BuildAction.RootfsTest do
                  "-no-recovery",
                  "-no-progress",
                  "-no-xattrs",
-                 "-quiet"
+                 "-quiet",
+                 "-no-tailends"
                ],
                stderr_to_stdout: true
              )
