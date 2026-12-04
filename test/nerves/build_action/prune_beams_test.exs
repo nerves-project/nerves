@@ -21,7 +21,13 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
       end
     end)
 
-    release = %Mix.Release{name: :test, version: "0.1.0", path: tmp_dir}
+    release = %Mix.Release{
+      name: :test,
+      version: "0.1.0",
+      path: tmp_dir,
+      version_path: Path.join([tmp_dir, "releases", "0.1.0"])
+    }
+
     %{release: release}
   end
 
@@ -130,6 +136,85 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
              Enum.at(files, 1),
              Enum.at(files, 4)
            ]
+  end
+
+  test "removes pruned modules from .app files and boot scripts", %{release: release} do
+    write_files(release, [
+      "lib/my_app-1/ebin/Elixir.MyApp.beam",
+      "lib/my_app-1/ebin/Elixir.Mix.Tasks.MyApp.Install.beam",
+      "lib/other-1/ebin/Elixir.Other.beam"
+    ])
+
+    write_app(release, "my_app-1", :my_app, [MyApp, Mix.Tasks.MyApp.Install], mod: {MyApp, []})
+    write_app(release, "other-1", :other, [Other])
+
+    instructions = [
+      {:progress, :preloaded},
+      {:path, [~c"$ROOT/lib/my_app-1/ebin", ~c"$ROOT/lib/other-1/ebin"]},
+      {:primLoad, [MyApp, Mix.Tasks.MyApp.Install]},
+      {:primLoad, [Other]},
+      {:apply, {:application, :start_boot, [:my_app, :permanent]}}
+    ]
+
+    write_boot(release, "start.boot", instructions)
+    write_boot(release, "start_clean.boot", instructions)
+    other_app_before = File.read!(app_path(release, "other-1", :other))
+
+    PruneBeams.post_assemble_steps(%BuildPlan{}, release, [])
+
+    {:ok, [{:application, :my_app, props}]} =
+      :file.consult(app_path(release, "my_app-1", :my_app))
+
+    assert props[:modules] == [MyApp]
+    assert props[:mod] == {MyApp, []}
+    assert File.read!(app_path(release, "other-1", :other)) == other_app_before
+
+    expected = List.replace_at(instructions, 2, {:primLoad, [MyApp]})
+    assert read_boot(release, "start.boot") == {:script, {~c"test", ~c"0.1.0"}, expected}
+    assert read_boot(release, "start_clean.boot") == {:script, {~c"test", ~c"0.1.0"}, expected}
+  end
+
+  test "raises instead of pruning an application callback module", %{release: release} do
+    files = ["lib/app-1/ebin/Elixir.Mix.MyApp.Application.beam"]
+    write_files(release, files)
+    write_app(release, "app-1", :app, [Mix.MyApp.Application], mod: {Mix.MyApp.Application, []})
+
+    assert_raise Mix.Error, ~r/application callback module for :app/, fn ->
+      PruneBeams.post_assemble_steps(%BuildPlan{}, release, [])
+    end
+
+    assert remaining_files(release, files) == files
+  end
+
+  test "raises when a boot script still loads modules that aren't in the release", %{
+    release: release
+  } do
+    write_files(release, ["lib/app-1/ebin/Elixir.Mix.Tasks.Example.beam"])
+    write_boot(release, "start.boot", [{:primLoad, [Mix.Tasks.Example, NotInRelease]}])
+
+    assert_raise Mix.Error, ~r/NotInRelease/, fn ->
+      PruneBeams.post_assemble_steps(%BuildPlan{}, release, [])
+    end
+  end
+
+  defp write_app(release, app_dir, app, modules, extra \\ []) do
+    path = app_path(release, app_dir, app)
+    File.mkdir_p!(Path.dirname(path))
+    spec = {:application, app, [vsn: ~c"1", modules: modules, applications: [:kernel]] ++ extra}
+    File.write!(path, :io_lib.format("~tp.~n", [spec]))
+  end
+
+  defp app_path(release, app_dir, app),
+    do: Path.join([release.path, "lib", app_dir, "ebin", "#{app}.app"])
+
+  defp write_boot(release, name, instructions) do
+    File.mkdir_p!(release.version_path)
+    script = {:script, {~c"test", ~c"0.1.0"}, instructions}
+    File.write!(Path.join(release.version_path, name), :erlang.term_to_binary(script))
+  end
+
+  defp read_boot(release, name) do
+    release.version_path |> Path.join(name) |> File.read!() |> :erlang.binary_to_term()
   end
 
   defp write_files(release, files) do
