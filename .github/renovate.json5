@@ -1,0 +1,48 @@
+// SPDX-FileCopyrightText: None
+//
+// SPDX-License-Identifier: CC0-1.0
+
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["custom.regex"],
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update OTP in published Elixir images without changing Elixir or the OS",
+      "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
+      "matchStrings": [
+        "(?<currentValue>(?<elixirVersion>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)-erlang-\\d+(?:\\.\\d+){1,4}-(?<osVersion>(?:alpine|ubuntu-[a-z]+)-[\\d.]+))(?:,|\\s|\\])"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "hexpm/elixir ({{{elixirVersion}}}, {{{osVersion}}})",
+      "packageNameTemplate": "hexpm/elixir",
+      // Only OTP's numeric components participate in version comparison.
+      // Elixir is a compatibility constraint; the OS must match literally.
+      "versioningTemplate": "regex:^(?<compatibility>\\d+\\.\\d+\\.\\d+(?:-rc\\.\\d+)?)-erlang-(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?(?:\\.(?<revision>\\d+))?-{{{replace '[.]' '[.]' osVersion}}}$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the integration test's prebuilt OTP from Hex",
+      "managerFilePatterns": ["/^\\.circleci/config\\.yml$/"],
+      "matchStrings": ["OTP_VERSION=(?<currentValue>\\d+(?:\\.\\d+){1,4})\\s"],
+      "datasourceTemplate": "hexpm-bob",
+      "depNameTemplate": "Erlang/OTP (Ubuntu 24.04)",
+      // Hex's architecture-free path aliases the amd64 builds used by CI.
+      "packageNameTemplate": "otp/ubuntu-24.04",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?(?:\\.(?<build>\\d+))?(?:\\.(?<revision>\\d+))?$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "groupName": "Erlang/OTP"
+    },
+    {
+      // Keep each matrix entry on its existing OTP major version.
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
