@@ -5,6 +5,14 @@
 
 # Changelog
 
+## v2.0.0-pre.12 - 2026-12-07
+
+* Changes
+  * Match SquashFS creation parameters with Nerves 1. This fixes an issue with
+    older versions of U-Boot being unable to read file contents.
+  * Disable `Mix` namespace pruning by default. This feature has an issue with
+    running firmware in embedded mode. A fix is forthcoming.
+
 ## v2.0.0-pre.11 - 2026-12-01
 
 * Changes
