@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: None
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    env:
+      MIX_ENV: docs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: "29.1.3"
+          elixir-version: "1.20.5"
+
+      - name: Validate release and extract changelog
+        run: |
+          elixir -e '
+            Mix.start()
+            Code.require_file("mix.exs")
+            version = Mix.Project.config()[:version]
+            unless System.fetch_env!("GITHUB_REF_NAME") == "v#{version}" do
+              raise "Release tag must match mix.exs version v#{version}"
+            end
+          '
+
+          awk -v tag="$GITHUB_REF_NAME" '
+            /^## / {
+              if (found) exit
+              if ($2 == tag) {
+                found = 1
+                next
+              }
+            }
+            found { print }
+            END {
+              if (!found) {
+                print "No changelog entry for " tag > "/dev/stderr"
+                exit 1
+              }
+            }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
+
+      - name: Install dependencies
+        run: |
+          mix local.hex --force
+          mix local.rebar --force
+          mix archive.install hex nerves_bootstrap --force
+          mix deps.get
+
+      - name: Publish package and documentation to Hex
+        run: mix hex.publish --yes
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flags=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            flags+=(--prerelease)
+          fi
+
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "${flags[@]}"
