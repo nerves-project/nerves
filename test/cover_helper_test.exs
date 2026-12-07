@@ -24,28 +24,28 @@ defmodule CoverHelperTest do
     project_path = Path.expand("project with spaces")
     File.mkdir_p!(project_path)
     File.write!(Path.join(project_path, "mix.exs"), ~S'''
-    ["help", "compile"] = System.argv()
+    true = System.argv() in [[], ["help", "compile"]]
     unless match?({:file, _}, :cover.is_compiled(CoverageProbe)) do
       raise "coverage must start before loading the project"
     end
     :pong = CoverageProbe.ping()
     defmodule Probe.MixProject do
       use Mix.Project
-      def project, do: [app: :probe, version: "0.1.0"]
+      def project, do: [app: :probe, version: "0.1.0", aliases: [run: "help compile"]]
     end
     ''')
 
     {:ok, _} = :cover.start()
     {:ok, ^module} = :cover.compile_beam(String.to_charlist(beam_file))
 
-    for target <- ["host", "rpi0"], interactive? <- [false, true] do
+    for target <- ["host", "rpi0"],
+        interactive? <- [false, true],
+        args <- [[], ["help", "compile"]] do
       opts = [
         cd: project_path,
         env: [{"MIX_ENV", "dev"}, {"MIX_TARGET", target}],
         into: ""
       ]
-      args = ["help", "compile"]
-
       if interactive? do
         {:ok, output, 0} =
           CoverHelper.interactive_mix(args, [{:wait, ~r/mix compile/}], opts)
@@ -57,11 +57,11 @@ defmodule CoverHelperTest do
     end
 
     files = Path.wildcard("cover/*.coverdata")
-    4 = length(files)
+    8 = length(files)
     :ok = :cover.reset(module)
     for file <- files, do: :ok = :cover.import(String.to_charlist(file))
     {:ok, calls} = :cover.analyse(module, :calls, :function)
-    {{CoverageProbe, :ping, 0}, 4} =
+    {{CoverageProbe, :ping, 0}, 8} =
       List.keyfind(calls, {CoverageProbe, :ping, 0}, 0)
     """
 

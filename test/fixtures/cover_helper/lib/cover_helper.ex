@@ -96,6 +96,7 @@ defmodule CoverHelper do
     end
   end
 
+  defp task_name([]), do: "default"
   defp task_name([task | _]), do: task
 
   defp mix_command(args, opts) do
@@ -159,10 +160,10 @@ defmodule CoverHelper do
     end
   end
 
-  defp cover_export_name([task | _], opts) do
+  defp cover_export_name(args, opts) do
     path = Path.basename(opts[:cd] || File.cwd!())
 
-    unique_path("#{path}_#{target(opts)}_#{task}", 0)
+    unique_path("#{path}_#{target(opts)}_#{task_name(args)}", 0)
   end
 
   defp unique_path(base, counter) do

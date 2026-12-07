@@ -12,7 +12,11 @@ defmodule Mix.Tasks.Nerves.Init do
 
   @impl Mix.Task
   def run(_args) do
-    [task_name | task_args] = System.argv()
+    [task_name | task_args] =
+      case System.argv() do
+        [] -> [default_task()]
+        argv -> argv
+      end
 
     cond do
       task_name == "nerves.init" ->
@@ -36,6 +40,13 @@ defmodule Mix.Tasks.Nerves.Init do
       true ->
         Nerves.export_env()
     end
+  end
+
+  defp default_task() do
+    project = Mix.Project.get!()
+    cli = if function_exported?(project, :cli, 0), do: project.cli(), else: []
+
+    cli[:default_task] || Mix.Project.config()[:default_task] || "run"
   end
 
   defp skip_nerves_integration?(task_name) do

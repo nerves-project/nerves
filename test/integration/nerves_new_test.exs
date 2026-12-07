@@ -44,6 +44,19 @@ defmodule Integration.NervesNewTest do
 
   @tag :integration
   @tag timeout: @test_timeout
+  test "nerves.new project runs with no arguments" do
+    path = fixture_for_nerves_version()
+    clean_build!(path)
+
+    run_mix_task!(path, "host", "deps.get")
+    run_mix_task!(path, "host", [])
+
+    project_name = Path.basename(path)
+    assert File.exists?(Path.join([path, "_build", "dev", "lib", project_name, "ebin"]))
+  end
+
+  @tag :integration
+  @tag timeout: @test_timeout
   test "nerves.new project fails for incorrect OTP version" do
     path = fixture_for_incorrect_otp_version()
     clean_build!(path)
@@ -64,7 +77,7 @@ defmodule Integration.NervesNewTest do
 
   defp run_mix_task(path, target, task) do
     env = [{"MIX_ENV", "dev"}, {"MIX_TARGET", target}]
-    CoverHelper.mix([task], cd: path, env: env)
+    CoverHelper.mix(List.wrap(task), cd: path, env: env)
   end
 
   defp fixture_for_nerves_version() do
