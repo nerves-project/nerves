@@ -1,18 +1,10 @@
 import Config
 
-# Use Ringlogger as the logger backend and remove :console.
-# See https://ring-logger.hexdocs.pm/readme.html for more information on
-# configuring ring_logger.
+# Influence OTP application start order to ensure that logging and basic Nerves
+# services start as early as allowed. This can help with debugging misbehaving
+# applications and can also help perceived start time on slow devices.
 
-config :logger, backends: [RingLogger]
-
-# Nerves marks OTP applications as temporary so that if they
-# fail to start that it's possible to debug them. This changes
-# that behavior to for important applications where the system
-# should immediately reboot if they fail to initialize. They
-# will also be ordered as early as possible in the release initialization
-# script.
-config :nerves, critical_init: [:nerves_runtime, :nerves_pack]
+config :nerves, application_sort: [init: [:logger_backends, :nerves_runtime, :nerves_pack]]
 
 # Enable the system startup guard to check that all OTP applications
 # started. If they didn't and you're on a Nerves system that supports
@@ -25,8 +17,12 @@ config :nerves_runtime, startup_guard_enabled: true
 # https://github.com/nerves-project/erlinit/ for more information on
 # configuring erlinit.
 
-# Advance the system clock on devices without real-time clocks.
+# Advance the system clock on devices without a real-time clock.
 config :nerves, :erlinit, update_clock: true
+
+# Default to not starting so that the console logger isn't started. See
+# runtime.exs for logger configuration.
+config :logger, :default_handler, false
 
 # Configure the device for SSH IEx prompt access and firmware updates
 #
@@ -96,3 +92,9 @@ config :mdns_lite,
       port: 4369
     }
   ]
+
+# Import target specific config. This must remain at the bottom
+# of this file so it overrides the configuration defined above.
+# Uncomment to use target specific configurations
+
+# import_config "#{Mix.target()}.exs"

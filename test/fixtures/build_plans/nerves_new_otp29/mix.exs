@@ -18,10 +18,11 @@ defmodule NervesNewOtp29.MixProject do
     ]
   end
 
+  # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      mod: {NervesNewOtp29.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools],
+      mod: {NervesNewOtp29.Application, []}
     ]
   end
 
@@ -33,6 +34,7 @@ defmodule NervesNewOtp29.MixProject do
     [
       {:cover_helper, path: "../../cover_helper", runtime: false},
       {:nerves, path: "../../../..", override: true, runtime: false},
+      {:logger_backends, "~> 1.0"},
       {:ring_logger, "~> 0.11.0"},
       {:toolshed, "~> 0.5.0"},
 
@@ -54,7 +56,7 @@ defmodule NervesNewOtp29.MixProject do
       # Erlang distribution is not started automatically.
       # See https://nerves-pack.hexdocs.pm/readme.html#erlang-distribution
       cookie: "#{@app}_cookie",
-      include_erts: &Nerves.Release.erts/0,
+      include_erts: &Nerves.erts/0,
       steps: [&Nerves.init_release/1, :assemble],
       strip_beams: Mix.env() == :prod or [keep: ["Docs"]]
     ]

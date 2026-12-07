@@ -20,8 +20,8 @@ defmodule NervesNewOtp28.MixProject do
 
   def application do
     [
-      mod: {NervesNewOtp28.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools],
+      mod: {NervesNewOtp28.Application, []}
     ]
   end
 
