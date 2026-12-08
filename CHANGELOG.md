@@ -5,6 +5,11 @@
 
 # Changelog
 
+## v2.0.0-pre.13 - 2026-12-08
+
+* Changes
+  * Fix issue preventing `iex -S mix` from running
+
 ## v2.0.0-pre.12 - 2026-12-07
 
 * Changes
