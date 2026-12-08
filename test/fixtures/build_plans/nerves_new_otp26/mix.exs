@@ -5,6 +5,10 @@ defmodule NervesNewOtp26.MixProject do
   @version "0.1.0"
   @all_targets [:rpi0]
 
+  # OTP 26 dependencies have issues with parallel make which causes errors that
+  # aren't relevant to testing Nerves. This stops the parallel make.
+  System.put_env("MAKEFLAGS", "-j1")
+
   def project do
     [
       app: @app,
