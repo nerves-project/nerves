@@ -35,7 +35,7 @@ generator, it will set up the `mix.exs` to use the tag `rpi0` to select the
 
 ## Supported Targets and Systems
 
-The following table summarize officially supported hardware, the associated
+The following table summarizes officially supported hardware, the associated
 system and the `$MIX_TARGET` tag to use.
 
 Target | System | Tag
@@ -45,17 +45,41 @@ Raspberry Pi 2 | [nerves_system_rpi2](https://github.com/nerves-project/nerves_s
 Raspberry Pi 3 B, B+ | [nerves_system_rpi3](https://github.com/nerves-project/nerves_system_rpi3) | `rpi3`
 Raspberry Pi 4 | [nerves_system_rpi4](https://github.com/nerves-project/nerves_system_rpi4) | `rpi4`
 Raspberry Pi 5 | [nerves_system_rpi5](https://github.com/nerves-project/nerves_system_rpi5) | `rpi5`
-Raspberry Pi Zero | [nerves_system_rpi0](https://github.com/nerves-project/nerves_system_rpi) | `rpi0`
+Raspberry Pi Zero | [nerves_system_rpi0](https://github.com/nerves-project/nerves_system_rpi0) | `rpi0`
 Raspberry Pi Zero 2W and 3A (32 bits) | [nerves_system_rpi3a](https://github.com/nerves-project/nerves_system_rpi3a) | `rpi3a`
-Raspberry Pi Zero 2W and 3A (64 bits) | [nerves_system_rpi0_2](https://github.com/nerves-project/nerves_system_rpi0_2) | `rpi0_2`
+Raspberry Pi Zero 2W and 3A (64 bits) | [nerves_system_rpi0_2](https://github.com/nerves-project/nerves_system_rpi0_2) | `rpi0_2`
 BeagleBone Black, BeagleBone Green, BeagleBone Green Wireless, and PocketBeagle. | [nerves_system_bbb](https://github.com/nerves-project/nerves_system_bbb) | `bbb`
 Generic x86_64 | [nerves_system_x86_64](https://github.com/nerves-project/nerves_system_x86_64) | `x86_64`
-OSD32MP1 | [nerves_system_osd32mp1](https://github.com/nerves-project/nerves_system_osd32mp1) | `osd32mp1`
-GRiSP 2 | [nerves_system_grisp2](https://github.com/nerves-project/nerves_system_grisp2) | `grisp2`
 MangoPi MQ Pro | [nerves_system_mangopi_mq_pro](https://github.com/nerves-project/nerves_system_mangopi_mq_pro) | `mangopi_mq_pro`
-While the Nerves core team only officially supports the above hardware, the
-community has added support for other boards. See [Nerves Systems on
-hex.pm](https://hex.pm/packages?search=depends:nerves_system_br)
+Trellis | [nerves_system_trellis](https://github.com/nerves-project/nerves_system_trellis) | `trellis`
+Vultr cloud server | [nerves_system_vultr](https://github.com/nerves-project/nerves_system_vultr) | `vultr`
+QEMU aarch64 | [nerves_system_qemu_aarch64](https://github.com/nerves-project/nerves_system_qemu_aarch64) | `qemu_aarch64`
+
+### Web kiosk systems
+
+These systems are versions of the systems above with the packages needed to run
+a fullscreen web browser in kiosk mode. See
+[kiosk_demo](https://github.com/nerves-web-kiosk/kiosk_demo) for an example
+project.
+
+Target | System | Tag
+------ | ------ | ---
+Raspberry Pi 4 | [kiosk_system_rpi4](https://github.com/nerves-web-kiosk/kiosk_system_rpi4) | `rpi4`
+Raspberry Pi 5 | [kiosk_system_rpi5](https://github.com/nerves-web-kiosk/kiosk_system_rpi5) | `rpi5`
+QEMU aarch64 | [kiosk_system_qemu_aarch64](https://github.com/nerves-web-kiosk/kiosk_system_qemu_aarch64) | `qemu_aarch64`
+
+## Other Systems
+
+The following systems are not currently maintained by the Nerves core team.
+They may not have the latest Buildroot, Linux, and Erlang/OTP updates.
+
+Target | System | Tag
+------ | ------ | ---
+GRiSP 2 | [nerves_system_grisp2](https://github.com/nerves-project/nerves_system_grisp2) | `grisp2`
+OSD32MP1 | [nerves_system_osd32mp1](https://github.com/nerves-project/nerves_system_osd32mp1) | `osd32mp1`
+
+The community has also added support for other boards. See [Nerves Systems on
+hex.pm](https://hex.pm/packages?search=depends:nerves_system_br).
 
 ## Supporting New Target Hardware
 
