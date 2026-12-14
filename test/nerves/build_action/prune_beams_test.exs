@@ -57,8 +57,8 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
     staged_ebin = Path.join(staged.applications.prune_fixture[:path], "ebin")
     assert Path.basename(Path.dirname(staged_ebin)) == "prune_fixture"
     refute File.read!(Path.join(staged_ebin, "prune_fixture.app")) =~ "\n"
-    refute File.exists?(Path.join(staged_ebin, "Elixir.Mix.beam"))
-    assert File.exists?(Path.join(source_ebin, "Elixir.Mix.beam"))
+    refute File.exists?(Path.join(staged_ebin, "Elixir.Mix.Tasks.Remove.beam"))
+    assert File.exists?(Path.join(source_ebin, "Elixir.Mix.Tasks.Remove.beam"))
     refute File.exists?(release.version_path)
 
     File.mkdir_p!(release.version_path)
@@ -68,7 +68,7 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
       assert :ok = Mix.Release.make_boot_script(staged, boot_path, modes)
       {:script, _, instructions} = File.read!(boot_path <> ".boot") |> :erlang.binary_to_term()
       loaded = for {:primLoad, modules} <- instructions, module <- modules, do: module
-      refute Mix in loaded
+      assert Mix in loaded
       refute Mix.Tasks.Remove in loaded
       assert Mixer in loaded
       assert {:path, [~c"$RELEASE_LIB/prune_fixture-1/ebin"]} in instructions
@@ -77,6 +77,7 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
     assert Mix.Release.copy_app(staged, :prune_fixture)
     installed = Path.join(release.path, "lib/prune_fixture-1/ebin")
     refute File.exists?(Path.join(installed, "Elixir.Mix.Tasks.Remove.beam"))
+    assert File.exists?(Path.join(installed, "Elixir.Mix.beam"))
     assert File.exists?(Path.join(installed, "Elixir.Mixer.beam"))
     assert File.exists?(Path.join(installed, "Elixir.Mix.Task.txt"))
     assert File.read!(Path.join(installed, "../priv/data")) == "runtime data"
@@ -84,7 +85,7 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
     assert {:ok, [{:application, :prune_fixture, installed_spec}]} =
              :file.consult(Path.join(installed, "prune_fixture.app"))
 
-    assert installed_spec[:modules] == [Mixer]
+    assert installed_spec[:modules] == [Mix, Mixer]
     assert app_modules(release, :prune_fixture) == [Mix, Mix.Tasks.Remove, Mixer]
 
     assert staged.steps == [:assemble]
@@ -94,25 +95,25 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
   end
 
   test "a new build replaces staged files from the previous build", ctx do
-    release = fixture_release(ctx, [Mix.Task.Foo, MyApp.Build])
+    release = fixture_release(ctx, [Mix.Tasks.Foo, MyApp.Build])
     first = prune(release)
     second = prune(release, prune: [MyApp.Build])
 
     path = second.applications.prune_fixture[:path]
     assert path == first.applications.prune_fixture[:path]
-    assert File.exists?(Path.join(path, "ebin/Elixir.Mix.Task.Foo.beam"))
+    assert File.exists?(Path.join(path, "ebin/Elixir.Mix.Tasks.Foo.beam"))
     refute File.exists?(Path.join(path, "ebin/Elixir.MyApp.Build.beam"))
-    assert app_modules(second) == [Mix.Task.Foo]
+    assert app_modules(second) == [Mix.Tasks.Foo]
   end
 
   test "prunes matching modules across applications but not partial namespace matches", ctx do
-    first = write_app(ctx.tmp_dir, :first, [Mix])
-    second = write_app(ctx.tmp_dir, :second, [Mix.Tasks.Remove, Mixer])
+    first = write_app(ctx.tmp_dir, :first, [Mix.Tasks])
+    second = write_app(ctx.tmp_dir, :second, [Mix.Tasks.Remove, Mix.TasksExtra, Mix.Task])
     release = %{ctx.release | applications: %{first: first, second: second}}
 
     staged = prune(release)
     assert app_modules(staged, :first) == []
-    assert app_modules(staged, :second) == [Mixer]
+    assert app_modules(staged, :second) == [Mix.TasksExtra, Mix.Task]
   end
 
   test "prune option replaces the default and supports multiple namespaces", ctx do
@@ -124,7 +125,7 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
   end
 
   test "an empty prune list disables trimming", ctx do
-    release = fixture_release(ctx, [MyApp.Build, Mix.Task.Foo])
+    release = fixture_release(ctx, [MyApp.Build, Mix.Tasks.Foo])
     assert prune(release, prune: []) == release
   end
 
@@ -146,12 +147,12 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
 
   test "application configuration can disable pruning", ctx do
     Application.put_env(:nerves, :prune_beams, prune: [])
-    release = fixture_release(ctx, [Mix.Task.Foo])
+    release = fixture_release(ctx, [Mix.Tasks.Foo])
     assert prune(release) == release
   end
 
   test "rejects duplicate pruning actions before staging any files", ctx do
-    release = fixture_release(ctx, [Mix.Task.Foo])
+    release = fixture_release(ctx, [Mix.Tasks.Foo])
     build_plan = %BuildPlan{actions: [PruneBeams, {PruneBeams, prune: []}]}
 
     assert_raise Mix.Error, ~r/PruneBeams can only run once per release/, fn ->
@@ -184,15 +185,15 @@ defmodule Nerves.BuildAction.PruneBeamsTest do
   end
 
   test "rejects pruning an application callback", ctx do
-    release = fixture_release(ctx, [Mix.Callback], mod: {Mix.Callback, []})
+    release = fixture_release(ctx, [Mix.Tasks.Callback], mod: {Mix.Tasks.Callback, []})
 
-    assert_raise Mix.Error, ~r/application callback Mix.Callback/, fn ->
+    assert_raise Mix.Error, ~r/application callback Mix.Tasks.Callback/, fn ->
       prune(release)
     end
   end
 
   test "does not prune OTP apps excluded by include_erts: false", ctx do
-    properties = write_app(ctx.tmp_dir, :prune_fixture, [Mix])
+    properties = write_app(ctx.tmp_dir, :prune_fixture, [Mix.Tasks.Foo])
     properties = Keyword.put(properties, :otp_app?, true)
     release = %{ctx.release | applications: %{prune_fixture: properties}, erts_source: nil}
 

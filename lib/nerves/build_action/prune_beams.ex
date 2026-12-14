@@ -12,13 +12,12 @@ defmodule Nerves.BuildAction.PruneBeams do
   compile-time code. This is common for libraries that use
   [`Igniter`](https://hex.pm/packages/igniter).
 
-  By default, this action removes everything in the `Mix` namespace and below.
-  This handles the majority of cases.
+  By default, this action removes `Mix.Tasks` and its descendants.
 
   Configuration:
 
-  * `:prune` - List of module namespaces to prune. Defaults to `[Mix]`
-  * `:keep` - List of namespace exceptions, e.g., `[Mix.KeepAnyway]`. Defaults to `[]`
+  * `:prune` - List of module namespaces to prune. Defaults to `[Mix.Tasks]`
+  * `:keep` - List of namespace exceptions, e.g., `[Mix.Tasks.KeepAnyway]`. Defaults to `[]`
 
   Each namespace matches the module itself and its descendants, but not names
   that merely share its prefix. Kept namespaces take precedence over pruned
@@ -30,7 +29,7 @@ defmodule Nerves.BuildAction.PruneBeams do
 
   Add this action explicitly only if your build plan doesn't already include it:
 
-      {Nerves.BuildAction.PruneBeams, prune: [Mix, MyApp.Build]}
+      {Nerves.BuildAction.PruneBeams, prune: [Mix.Tasks, MyApp.Build]}
 
   To configure the default action, use the `:prune_beams` key under the
   `:nerves` application. Explicit action options override individual application
@@ -39,7 +38,7 @@ defmodule Nerves.BuildAction.PruneBeams do
   ```
   config :nerves,
     prune_beams: [
-      prune: [Mix],
+      prune: [Mix.Tasks],
       keep: [Mix.Tasks.Keeper]
     ]
   ```
@@ -56,7 +55,7 @@ defmodule Nerves.BuildAction.PruneBeams do
       )
     end
 
-    default_opts = [prune: [Mix], keep: []]
+    default_opts = [prune: [Mix.Tasks], keep: []]
     app_env = Application.get_env(:nerves, :prune_beams, [])
     merged_opts = default_opts |> Keyword.merge(app_env) |> Keyword.merge(opts)
 
