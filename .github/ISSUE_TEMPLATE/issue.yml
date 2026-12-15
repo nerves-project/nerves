@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: None
+#
+# SPDX-License-Identifier: CC0-1.0
+
+name: Issue report
+description: Report an issue with Nerves
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Describe the issue, including steps to reproduce it and what you expected to happen.
+    validations:
+      required: true
+  - type: input
+    id: nerves-version
+    attributes:
+      label: Nerves version
+      description: The version of the nerves dependency in your project.
+      placeholder: e.g. 1.15.2
+    validations:
+      required: true
+  - type: input
+    id: host-platform
+    attributes:
+      label: Host platform
+      description: The operating system, version, and architecture used to build your project.
+      placeholder: e.g. Ubuntu 24.04, x86_64
+    validations:
+      required: true
