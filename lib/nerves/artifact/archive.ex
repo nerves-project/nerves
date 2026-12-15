@@ -24,10 +24,19 @@ defmodule Nerves.Artifact.Archive do
   @spec extract(String.t(), String.t()) :: :ok | {:error, String.t()}
   def extract(archive, destination) do
     case MixUtils.cmd("tar", ["xf", archive, "--strip-components=1", "-C", destination],
-           stderr_to_stdout: true
+           stderr_to_stdout: true,
+           env: [{"LC_ALL", "C.UTF-8"}]
          ) do
       {_, 0} -> :ok
-      {output, _} -> {:error, "tar extraction failed: #{output}"}
+      {output, _} -> {:error, extraction_error(output)}
+    end
+  end
+
+  defp extraction_error(output) do
+    if String.contains?(output, "No space left on device") do
+      "No space left on device. Free up disk space at the destination and try again."
+    else
+      "tar extraction failed: #{output}"
     end
   end
 
