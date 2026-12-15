@@ -5,6 +5,13 @@
 
 # Changelog
 
+## v2.0.0-pre.14 - 2026-12-15
+
+* Changes
+  * Prune `Mix.Tasks` from generated firmware by default. This is a rewritten
+    version of what was in `2.0.0-pre.11` with a reduced scope (`Mix.Tasks`).
+  * Require at least `fwup` `1.12`
+
 ## v2.0.0-pre.13 - 2026-12-08
 
 * Changes
