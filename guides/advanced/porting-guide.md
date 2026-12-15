@@ -842,7 +842,7 @@ Once you have all the files in place, building your Nerves system works like any
 
 ```bash
 mix deps.get
-mix compile
+mix nerves.artifact.build
 ```
 
 The first build takes a while (15-30 minutes or more) since Buildroot is compiling everything from source. The next builds should much faster unless you run `make clean`.
@@ -855,7 +855,7 @@ defp deps do
   [
     # ...
     {:nerves_system_my_board, path: "../nerves_system_my_board",
-     runtime: false, targets: :my_board, nerves: [compile: true]}
+     runtime: false, targets: :my_board}
   ]
 end
 ```
