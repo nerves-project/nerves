@@ -123,31 +123,32 @@ mix nerves.new your_project --target rpi3
       {:custom_rpi3,
        path: "../custom_rpi3",
        runtime: false,
-       targets: :custom_rpi3,
-       nerves: [compile: true]},
+       targets: :custom_rpi3},
     ]
   end
 ```
 
-> NOTE: Including the `nerves: [compile: true]` option in your dependency will cause the system to be compiled
-> automatically. If you don't want this behavior, remove this option and you will need to manually compile the
-> system via the `mix compile` task before building firmware with it
-
-Set your `MIX_TARGET` to refer to your custom system and build your firmware.
+Set your `MIX_TARGET` to refer to your custom system, build the system, and
+then build your firmware.
 
 ```bash
 cd ~/projects/your_project
 export MIX_TARGET=custom_rpi3
 mix deps.get
+mix nerves.artifact.build custom_rpi3
 mix firmware
 ```
+
+> #### Nerves 2 {: .info}
+>
+> The `nerves: [compile: true]` dependency option from Nerves 1 no longer
+> applies. Build the system with `mix nerves.artifact.build`.
 
 This process will take quite a bit longer than a normal firmware build (15 to 30
 minutes) the first time. When it finishes, you will have confirmed that you can
 successfully build an equivalent of the official `rpi3` system. After your
 custom system has been built, you can modify your application and re-build
-firmware normally. The custom system will only re-build if you make changes to
-the system source project itself.
+firmware normally.
 
 ## Buildroot Package Configuration
 
@@ -359,10 +360,10 @@ directories after creating the artifact, the artifact will not match and will
 not be used. Therefore, you first need to define the `artifact_sites` before
 creating the artifact.
 
-To construct an artifact, simply build the project and call `mix nerves.artifact`
-from within the directory of your custom Nerves system. For example, if your
-system name is `custom_rpi3` and the version is `0.1.0` you will see a file
-similar to `custom_rpi3-portable-0.1.0-ABCDEF0.tar.gz` in your current working
+To construct an artifact, call `mix nerves.artifact.build` from within the
+directory of your custom Nerves system. For example, if your system name is
+`custom_rpi3` and the version is `0.1.0` you will see a file similar to
+`custom_rpi3-portable-0.1.0-ABCDEF0.tar.gz` in the `~/.nerves/dl`
 directory. This file should be placed in the location specified by the
 `artifact_sites`. If you are using the Github Releases helper, you will need
 to create a release from your tag on Github and then upload the file.
