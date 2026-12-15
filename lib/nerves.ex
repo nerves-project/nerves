@@ -53,6 +53,14 @@ defmodule Nerves do
   end
 
   @doc """
+  Return the environment variables set by the current Nerves build plan
+  """
+  @spec build_env() :: %{String.t() => String.t()}
+  def build_env() do
+    build_plan() |> BuildPlan.fetch_interpolated_env!()
+  end
+
+  @doc """
   Inject Nerves release steps
 
   This makes sure that the Nerves tooling is available to affect the
