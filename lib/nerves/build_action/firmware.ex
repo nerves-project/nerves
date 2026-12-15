@@ -29,6 +29,7 @@ defmodule Nerves.BuildAction.Firmware do
   use Nerves.BuildAction
 
   alias Nerves.MixUtils
+  alias Nerves.Preflight
 
   @spec default_config() :: %{
           images_path: String.t(),
@@ -132,6 +133,7 @@ defmodule Nerves.BuildAction.Firmware do
 
   defp create_fw!(build_plan, opts) do
     fwup = find_fwup!(build_plan)
+    Preflight.ensure_fwup_version!(fwup)
     fwup_conf = opts[:fwup_conf]
     fw_out = opts[:firmware_path]
 

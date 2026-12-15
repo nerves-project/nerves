@@ -10,7 +10,7 @@ defmodule Nerves.Preflight do
   alias Nerves.MixUtils
   alias Nerves.WSL
 
-  @fwup_semver "~> 1.8"
+  @fwup_semver "~> 1.12"
 
   @doc """
   Run the preflight checks for Nerves mix tasks
