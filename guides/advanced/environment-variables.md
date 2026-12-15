@@ -81,6 +81,41 @@ Also see the [`elixir_make`
 documentation](https://elixir-make.hexdocs.pm/Mix.Tasks.Compile.ElixirMake.html#module-default-environment-variables)
 for additional environment variables that may be useful.
 
+Run `mix nerves.env` with your `MIX_TARGET` to see the variables and values
+Nerves manages for that build, including any variables added by your system or
+toolchain. Use `mix nerves.env --keys` to print only the names.
+
+To hide Mix build progress while still printing the environment, run:
+
+```sh
+$ MIX_QUIET=1 MIX_TARGET=rpi5 mix nerves.env
+AR=...
+AR_FOR_BUILD=ar
+...
+```
+
+If a dependency uses `elixir_make` but selects its own toolchain (for example,
+when building Zephyr firmware), use `Nerves.build_env/0` in a `:make_env`
+callback instead of maintaining a list of variables to unset:
+
+```elixir
+make_env: fn ->
+  if function_exported?(Nerves, :build_env, 0) do
+    Nerves.build_env()
+    |> Map.keys()
+    |> Enum.reject(&(&1 == "PATH"))
+    |> Map.new(&{&1, nil})
+  else
+    %{}
+  end
+end
+```
+
+The callback runs at build time, after Nerves initializes the environment.
+This only changes the environment passed to `make`. The example leaves `PATH`
+set so programs can still be found; supply your own `PATH` in the map if you
+also need to exclude the Nerves toolchain directory.
+
 ## Target CPU, ARCH, OS, and ABI
 
 The `TARGET_*` variables are optionally set by the Nerves system. All official
