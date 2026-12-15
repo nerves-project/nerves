@@ -219,8 +219,12 @@ defmodule Nerves.ArtifactResolver do
     File.mkdir_p!(destination)
 
     case Archive.extract(archive_path, destination) do
-      :ok -> destination
-      {:error, reason} -> Mix.raise("Could not extract #{archive_path}: #{reason}")
+      :ok ->
+        destination
+
+      {:error, reason} ->
+        _ = File.rm_rf(destination)
+        Mix.raise("Could not extract #{archive_path} to #{destination}: #{reason}")
     end
   end
 end

@@ -8,6 +8,7 @@ defmodule Nerves.ArtifactResolverTest do
   alias Nerves.Artifact.Checksum
   alias Nerves.ArtifactResolver
   alias Nerves.BuildPlan
+  alias Nerves.MixUtils
 
   @tag :tmp_dir
   test "uses a locally built artifact with its source fingerprint", %{tmp_dir: tmp_dir} do
@@ -33,7 +34,7 @@ defmodule Nerves.ArtifactResolverTest do
     assert ^build_plan = ArtifactResolver.resolve(build_plan)
   end
 
-  describe "checksum validation" do
+  describe "resolving a cached archive" do
     @describetag :tmp_dir
 
     setup %{tmp_dir: tmp_dir} do
@@ -123,6 +124,44 @@ defmodule Nerves.ArtifactResolverTest do
       end
 
       refute File.exists?(marker)
+      refute File.exists?(context.package.artifact_path)
+    end
+
+    test "reports a full destination filesystem and removes partial files", context do
+      destination = context.package.artifact_path
+
+      Mimic.stub(MixUtils, :cmd, fn
+        "tar", ["xf", _, "--strip-components=1", "-C", ^destination], _opts ->
+          File.write!(Path.join(destination, "partial"), "some content")
+
+          {"tar: first: Wrote only 9728 of 10240 bytes\n" <>
+             "tar: second: Cannot write: No space left on device\n" <>
+             "tar: third: Cannot open: No such file or directory\n", 2}
+
+        command, args, opts ->
+          Mimic.call_original(MixUtils, :cmd, [command, args, opts])
+      end)
+
+      message =
+        "Could not extract #{context.archive_path} to #{destination}: " <>
+          "No space left on device. Free up disk space at the destination and try again."
+
+      assert_raise Mix.Error, message, fn -> ArtifactResolver.resolve(context.plan) end
+      refute File.exists?(destination)
+      assert File.exists?(context.archive_path)
+    end
+
+    test "keeps tar diagnostics for other extraction failures", context do
+      File.write!(context.archive_path, :zlib.gzip(:binary.copy("x", 512)))
+
+      Checksum.write!(context.manifest_path, %{
+        "artifact.tar.gz" => Checksum.checksum!(context.archive_path)
+      })
+
+      assert_raise Mix.Error, ~r/tar extraction failed: .+/, fn ->
+        ArtifactResolver.resolve(context.plan)
+      end
+
       refute File.exists?(context.package.artifact_path)
     end
   end
