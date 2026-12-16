@@ -154,11 +154,14 @@ mkShell {
     curl
     fwup
     git
-    pkgs.beam28Packages.erlang
-    pkgs.beam28Packages.elixir_1_19
-    pkgs.beam28Packages.rebar3
+    pkgs.beam29Packages.erlang
+    pkgs.beam29Packages.elixir_1_20
+    pkgs.beam29Packages.rebar3
     squashfsTools
     pkg-config
+    which  # used by the Makefiles of some Nerves dependencies
+  ] ++ lib.optionals stdenv.hostPlatform.isDarwin [
+    coreutils-prefixed  # provides gstat, which Nerves needs on macOS
   ];
 }
 ```
@@ -166,9 +169,9 @@ mkShell {
 Use `nix-shell shell.nix` to start a shell with all the Nerves dependencies
 needed for building firmware.
 
-> #### Warning - Requires nixpkgs 25.11 or newer {: .warning}
+> #### Warning - Requires nixpkgs 26.05 or newer {: .warning}
 >
-> Package names are based on nixpkgs 25.11 or newer (or `nixpkgs-unstable`).
+> Package names are based on nixpkgs 26.05 or newer (or `nixpkgs-unstable`).
 > If some packages aren't found, run `nix-channel --update` (you may need to run this
 > with sudo) or switch to a newer channel.
 
@@ -213,17 +216,17 @@ and Elixir:
 asdf plugin add erlang
 asdf plugin add elixir
 
-asdf install erlang 29.0.5
-asdf install elixir 1.20.4-otp-29
-asdf set -u erlang 29.0.5
-asdf set -u elixir 1.20.4-otp-29
+asdf install erlang 29.1.3
+asdf install elixir 1.20.5-otp-29
+asdf set -u erlang 29.1.3
+asdf set -u elixir 1.20.5-otp-29
 ```
 
 ### mise
 
 ```sh
-mise use -g erlang@29.0.5
-mise use -g elixir@1.20.4-otp-29
+mise use -g erlang@29.1.3
+mise use -g elixir@1.20.5-otp-29
 ```
 
 > #### Auto plugin install {: .tip}
