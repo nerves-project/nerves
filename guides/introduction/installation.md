@@ -152,11 +152,11 @@ mkShell {
     autoconf
     automake
     curl
-    erlangR28
     fwup
     git
-    pkgs.beam.packages.erlangR28.elixir
-    rebar3
+    pkgs.beam28Packages.erlang
+    pkgs.beam28Packages.elixir_1_19
+    pkgs.beam28Packages.rebar3
     squashfsTools
     pkg-config
   ];
