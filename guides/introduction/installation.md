@@ -166,6 +166,12 @@ mkShell {
 Use `nix-shell shell.nix` to start a shell with all the Nerves dependencies
 needed for building firmware.
 
+> #### Warning - Requires nixpkgs 25.11 or newer {: .warning}
+>
+> Package names are based on nixpkgs 25.11 or newer (or `nixpkgs-unstable`).
+> If some packages aren't found, run `nix-channel --update` (you may need to run this
+> with sudo) or switch to a newer channel.
+
 If instead, you'd like to install the dependencies on your host system, you can
 include the same packages listed under `buildInputs` in the
 `environment.systemPackages` section of your NixOS `configuration.nix` file.
