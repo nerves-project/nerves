@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: None
+#
+# SPDX-License-Identifier: CC0-1.0
+
+# Merges dependency update PRs after CircleCI passes:
+#
+# - Dependabot PRs that only change mix.lock
+# - Dependabot's grouped minor and patch GitHub Actions updates, which only
+#   change files in .github/workflows
+# - Renovate PRs that only change the CircleCI images in .circleci/config.yml
+#
+# It runs on the status CircleCI posts for the checks-passed job, which runs
+# only after every other job succeeds. Any other PR, including a major GitHub
+# Actions update, is left for review.
+
+name: Automerge
+
+on: status
+
+permissions: {}
+
+jobs:
+  automerge:
+    if: >-
+      github.event.context == 'ci/circleci: checks-passed' &&
+      github.event.state == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge tested dependency updates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ github.event.sha }}
+        run: |
+          # TODO: Remove the base.ref check when v2 becomes main.
+          prs=$(gh api "repos/$GH_REPO/commits/$SHA/pulls" --jq '.[] |
+            select(.state == "open" and .head.sha == env.SHA and .base.ref == "v2") |
+            "\(.number) \(.user.login) \(.head.ref)"')
+
+          while read -r -u 3 pr author branch; do
+            case "$author/$branch" in
+              "dependabot[bot]/dependabot/github_actions/github-actions-"*)
+                allowed='^\.github/workflows/[^/]+\.ya?ml$' ;;
+              "dependabot[bot]/"*) allowed='^mix\.lock$' ;;
+              "renovate[bot]/"*) allowed='^\.circleci/config\.yml$' ;;
+              *) continue ;;
+            esac
+
+            files=$(gh api --paginate "repos/$GH_REPO/pulls/$pr/files" --jq '.[].filename')
+            if [ -n "$files" ] && ! grep -qvE "$allowed" <<< "$files"; then
+              gh pr merge "$pr" --rebase --match-head-commit "$SHA"
+            else
+              echo "PR #$pr changes ${files//$'\n'/ }, so it needs a review"
+            fi
+          done 3<<< "$prs"
