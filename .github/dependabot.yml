@@ -6,6 +6,21 @@ version: 2
 updates:
 - package-ecosystem: mix
   directory: "/"
+  # TODO: Remove target-branch when v2 becomes main.
+  target-branch: v2
   schedule:
     interval: daily
   open-pull-requests-limit: 10
+  cooldown:
+    default-days: 7
+- package-ecosystem: github-actions
+  directory: "/"
+  # TODO: Remove target-branch when v2 becomes main.
+  target-branch: v2
+  schedule:
+    interval: weekly
+  cooldown:
+    default-days: 7
+  groups:
+    github-actions:
+      update-types: [minor, patch]
