@@ -358,16 +358,40 @@ defmodule Nerves.ContainerTest do
       tmp_dir: tmp_dir
     } do
       source = Path.join(tmp_dir, "source")
-      File.mkdir!(source)
+      File.mkdir_p!(Path.join(source, "buildroot-2026.11"))
+      File.mkdir_p!(Path.join(source, "patches/buildroot/buildroot-2026.11"))
+      File.ln_s!("buildroot-2026.11", Path.join(source, "buildroot"))
+      File.write!(Path.join(source, "patches/buildroot/fix.patch"), "patch")
       File.write!(Path.join(source, "input"), "contents")
 
-      package = %{app: :test_package, deps: [], path: source, artifact_source_excludes: []}
+      package = %{
+        app: :test_package,
+        deps: [],
+        path: source,
+        artifact_source_excludes: ["./buildroot", "./buildroot-[0-9]*"]
+      }
+
       build_plan = %BuildPlan{packages: [package]}
       test_pid = self()
 
-      stub(Nerves.MixUtils, :cmd, fn executable, args, options ->
-        send(test_pid, {:cmd, executable, args, options})
-        {"", 0}
+      stub(Nerves.MixUtils, :cmd, fn
+        "docker", args, options ->
+          case Enum.find(args, &String.starts_with?(&1, "type=bind,src=")) do
+            "type=bind,src=" <> bind ->
+              staged = String.replace_suffix(bind, ",target=/source,readonly", "")
+              assert Enum.sort(File.ls!(staged)) == ["input", "patches"]
+              assert File.read!(Path.join(staged, "patches/buildroot/fix.patch")) == "patch"
+              assert File.dir?(Path.join(staged, "patches/buildroot/buildroot-2026.11"))
+
+            nil ->
+              :ok
+          end
+
+          send(test_pid, {:cmd, "docker", args, options})
+          {"", 0}
+
+        executable, args, options ->
+          System.cmd(executable, args, options)
       end)
 
       assert :ok = Container.populate_work_dir(build_plan, "docker", package, "image")
