@@ -17,7 +17,7 @@ defmodule Nerves.Container do
   alias Nerves.Paths
 
   @apple_container_default_volume_size "128G"
-  @workspace_layout_version 4
+  @workspace_layout_version 5
 
   @doc """
   Return the locally cached image built from a package Dockerfile.
@@ -655,8 +655,15 @@ defmodule Nerves.Container do
     archive =
       Path.join(staging_dir(), "nerves-copy-#{System.unique_integer([:positive])}.tar")
 
+    {root_excludes, tar_excludes} =
+      Enum.split_with(excludes, fn pattern ->
+        String.starts_with?(pattern, ["./", "/"]) and Path.dirname(pattern) in [".", "/"]
+      end)
+
     tar_create_args =
-      ["cf", archive] ++ Enum.map(excludes, &"--exclude=#{&1}") ++ ["-C", src_dir, "."]
+      ["cf", archive] ++
+        Enum.map(tar_excludes, &"--exclude=#{&1}") ++
+        ["-C", src_dir] ++ tar_source_entries(src_dir, root_excludes)
 
     try do
       case MixUtils.cmd("tar", tar_create_args, stderr_to_stdout: true) do
@@ -674,6 +681,24 @@ defmodule Nerves.Container do
       end
     after
       File.rm(archive)
+    end
+  end
+
+  defp tar_source_entries(_src_dir, []), do: ["."]
+
+  defp tar_source_entries(src_dir, root_excludes) do
+    # BSD tar treats "./buildroot" as unanchored and would also skip patches/buildroot.
+    cwd = String.to_charlist(src_dir)
+
+    excluded =
+      for pattern <- root_excludes,
+          entry <- :filelib.wildcard(String.to_charlist(Path.basename(pattern)), cwd),
+          into: MapSet.new(),
+          do: List.to_string(entry)
+
+    case File.ls!(src_dir) |> Enum.reject(&MapSet.member?(excluded, &1)) do
+      [] -> ["-T", "/dev/null"]
+      entries -> Enum.map(entries, &("./" <> &1))
     end
   end
 
