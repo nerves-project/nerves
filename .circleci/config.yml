@@ -169,23 +169,11 @@ jobs:
       - run: mix test --cover --export-coverage base --include integration
       - run: mix coveralls.circle test/nerves/fingerprint_test.exs --import-cover cover
 
-  automerge:
+  checks-passed:
     docker:
       - image: alpine:3.25.0
     steps:
-      - run:
-          name: Install GitHub CLI
-          command: apk add --no-cache build-base github-cli
-      - run:
-          name: Attempt PR automerge
-          command: |
-            author=$(gh pr view "${CIRCLE_PULL_REQUEST}" --json author --jq '.author.login' || true)
-
-            if [ "$author" = "app/dependabot" ]; then
-              gh pr merge "${CIRCLE_PULL_REQUEST}" --auto --rebase || echo "Failed trying to set automerge"
-            else
-              echo "Not a dependabot PR, skipping automerge"
-            fi
+      - run: echo "All checks passed"
 
 workflows:
   checks:
@@ -211,9 +199,10 @@ workflows:
               xcode: *macos_xcode_versions
       - ubuntu-integration-test
 
-      - automerge:
-          requires: *tags
-          context: org-global
-          filters:
-            branches:
-              only: /^dependabot.*/
+      - checks-passed:
+          requires:
+            - check-license
+            - build-test
+            - ubuntu-build-test
+            - macos-test
+            - ubuntu-integration-test
