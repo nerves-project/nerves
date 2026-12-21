@@ -7,6 +7,7 @@
   "extends": ["config:recommended"],
   // TODO: Remove baseBranchPatterns when v2 becomes main.
   "baseBranchPatterns": ["v2"],
+  "dependencyDashboard": false,
   "enabledManagers": ["custom.regex"],
   "automerge": false,
   "customManagers": [
