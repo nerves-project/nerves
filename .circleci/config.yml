@@ -146,7 +146,7 @@ jobs:
           command: |
             sudo apt-get update -qq
             sudo apt-get install -y build-essential libmnl-dev squashfs-tools
-            OTP_VERSION=29.2
+            OTP_VERSION=29.2.1
             sudo curl -fsSL "https://builds.hex.pm/builds/otp/amd64/ubuntu-24.04/OTP-${OTP_VERSION}.tar.gz" -o "/tmp/OTP-${OTP_VERSION}.tar.gz"
             sudo mkdir -p /usr/local/otp
             sudo tar --strip-components 1 -C /usr/local/otp -xzf "/tmp/OTP-${OTP_VERSION}.tar.gz"
