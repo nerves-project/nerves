@@ -10,6 +10,7 @@
   SPDX-FileCopyrightText: 2023 Dave Purrington
   SPDX-FileCopyrightText: 2024 Cocoa Xu
   SPDX-FileCopyrightText: 2026 Gus Workman
+  SPDX-FileCopyrightText: 2026 Matt Ludwigs
   SPDX-License-Identifier: CC-BY-4.0
 -->
 # Nerves
@@ -208,7 +209,8 @@ https://github.com/nerves-project-attic.
 * Mac OS 10.13+ (High Sierra and later)
 * 64-bit Linux (tested on Debian / Ubuntu / Redhat / CentOS / Arch)
 * Windows 10 with [Windows Subsystem for Linux 2](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide)
-* Elixir ~> 1.11
+* Elixir ~> 1.17
+* Erlang/OTP 26 or later
 
 See [Installation Docs](https://nerves.hexdocs.pm/installation.html) for
 software dependencies.
