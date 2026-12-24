@@ -3,7 +3,7 @@
   SPDX-FileCopyrightText: 2026 Frank Hunleth
   SPDX-License-Identifier: CC-BY-4.0
 -->
-## Porting Nerves to a New Device
+# Porting Nerves to a New Device
 
 ## Who is this guide for?
 
