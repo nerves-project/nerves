@@ -198,9 +198,9 @@ https://github.com/nerves-project-attic.
 
 ## Host Requirements
 
-* Mac OS 10.13+ (High Sierra and later)
+* macOS 15.3.2+ (Sequoia and later)
 * 64-bit Linux (tested on Debian / Ubuntu / Redhat / CentOS / Arch)
-* Windows 10 with [Windows Subsystem for Linux 2](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide)
+* Windows 11 with [Windows Subsystem for Linux 2](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide)
 * Elixir ~> 1.17
 * Erlang/OTP 26 or later
 
