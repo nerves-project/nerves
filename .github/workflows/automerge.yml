@@ -10,31 +10,48 @@
 # - Renovate PRs that only change the CircleCI images in .circleci/config.yml
 #
 # It runs on the status CircleCI posts for the checks-passed job, which runs
-# only after every other job succeeds. Any other PR, including a major GitHub
-# Actions update, is left for review.
+# only after every other job succeeds. Renovate can push a branch and open its
+# PR later, after CircleCI is done, so it also runs when Renovate opens a PR.
+# Any other PR, including a major GitHub Actions update, is left for review.
 
 name: Automerge
 
-on: status
+on:
+  status:
+  pull_request:
+    types: [opened, reopened]
 
 permissions: {}
 
 jobs:
   automerge:
     if: >-
+      (github.event_name == 'status' &&
       github.event.context == 'ci/circleci: checks-passed' &&
-      github.event.state == 'success'
+      github.event.state == 'success') ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.user.login == 'renovate[bot]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
       pull-requests: write
+      statuses: read
     steps:
       - name: Merge tested dependency updates
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SHA: ${{ github.event.sha }}
+          SHA: ${{ github.event.sha || github.event.pull_request.head.sha }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            state=$(gh api "repos/$GH_REPO/commits/$SHA/status" --jq '.statuses[] |
+              select(.context == "ci/circleci: checks-passed") | .state')
+            if [ "$state" != success ]; then
+              echo "CircleCI hasn't passed yet, so its status will start the merge"
+              exit 0
+            fi
+          fi
+
           prs=$(gh api "repos/$GH_REPO/commits/$SHA/pulls" --jq '.[] |
             select(.state == "open" and .head.sha == env.SHA) |
             "\(.number) \(.user.login) \(.head.ref)"')
