@@ -2,12 +2,19 @@
 #
 # SPDX-License-Identifier: CC0-1.0
 
+# Pull requests that change this workflow, such as Renovate's OTP and Elixir
+# updates, run it with mix hex.publish --dry-run, so they're tested before
+# they're merged. The mix.exs version stands in for the release tag.
+
 name: Release
 
 on:
   push:
     tags:
       - "v*"
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
 
 permissions:
   contents: read
@@ -20,7 +27,7 @@ jobs:
   release:
     name: Publish release
     runs-on: ubuntu-24.04
-    environment: release
+    environment: ${{ github.event_name == 'push' && 'release' || '' }}
     permissions:
       contents: write # Create the GitHub release.
       id-token: write # Authenticate to Hex via OIDC.
@@ -37,16 +44,18 @@ jobs:
 
       - name: Validate release and extract changelog
         run: |
-          elixir -e '
+          tag=$(elixir -e '
             Mix.start()
             Code.require_file("mix.exs")
-            version = Mix.Project.config()[:version]
-            unless System.fetch_env!("GITHUB_REF_NAME") == "v#{version}" do
-              raise "Release tag must match mix.exs version v#{version}"
+            tag = "v#{Mix.Project.config()[:version]}"
+            if System.fetch_env!("GITHUB_EVENT_NAME") == "push" and
+                 System.fetch_env!("GITHUB_REF_NAME") != tag do
+              raise "Release tag must match mix.exs version #{tag}"
             end
-          '
+            IO.puts(tag)
+          ')
 
-          awk -v tag="$GITHUB_REF_NAME" '
+          awk -v tag="$tag" '
             /^## / {
               if (found) exit
               if ($2 == tag) {
@@ -72,9 +81,15 @@ jobs:
           mix deps.get
 
       - name: Publish package and documentation to Hex
-        run: mix hex.publish --yes
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            mix hex.publish --yes
+          else
+            mix hex.publish --dry-run --yes
+          fi
 
       - name: Create GitHub release
+        if: github.event_name == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
