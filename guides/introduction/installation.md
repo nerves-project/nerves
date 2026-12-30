@@ -20,20 +20,18 @@
 # Installation
 
 Nerves requires a number of programs on your system to work. These include
-Erlang, Elixir, and a few tools for packaging firmware images. Nerves is
-actively used on MacOS and various Linux distributions. For Windows users, some
-people have had success running Linux in a virtual machine or using the Windows
-Subsystem for Linux available in Windows 10. If you have issues after following
-the steps below, please search or open a topic in the [Nerves category on the
-Elixir Forum](https://elixirforum.com/c/nerves-forum/74).
+Erlang, Elixir, and a few tools for packaging firmware images. Nerves runs on
+macOS, 64-bit Linux, and Windows 11 with Windows Subsystem for Linux 2 (WSL2).
+If you have issues after following the steps below, please search or open a
+topic in the [Nerves category on the Elixir Forum](https://elixirforum.com/c/nerves-forum/74).
 
-Nerves requires specific Erlang and Elixir versions. We highly recommend using
-[asdf](https://asdf-vm.com) or similar tool version manager rather than your
-OS's package manager.
+Start with the instructions for your platform, then follow [fwup](#fwup) and
+[All platforms](#all-platforms).
 
-## MacOS
+## macOS
 
-The easiest installation route on MacOS is to use [Homebrew](https://brew.sh).
+On macOS 15.3.2 or later, the easiest installation route is to use
+[Homebrew](https://brew.sh).
 Just run the following:
 
 ```bash
@@ -41,13 +39,9 @@ brew update
 brew install fwup squashfs coreutils xz pkg-config
 ```
 
-If you've already installed Erlang & Elixir using Homebrew, you'll need to
-uninstall them to avoid clashes with the recommended `asdf`.
-
-```bash
-brew uninstall elixir
-brew uninstall erlang
-```
+If you've already installed Erlang and Elixir using Homebrew, make sure your
+shell picks up the versions from your tool manager when you get to
+[All platforms](#all-platforms). Use `elixir --version` to check.
 
 Optionally, if you want to build custom Nerves systems, you'll also need to
 install [Apple Container](https://github.com/apple/container) or [Docker for Mac](https://www.docker.com/docker-mac).
@@ -58,30 +52,22 @@ allow Docker to use all of your CPUs and as much RAM as you think is reasonable
 for your machine (at least 6 GB). The more resources it has access to, the
 faster you can compile a custom Nerves system.
 
-Now skip to the instructions for all platforms below.
-
 ## Windows
 
-Nerves on Windows 10 requires version 18917 (or later) with Windows Subsystem
-for Linux 2 (WSL2) installed. See the [WSL2 install
-instructions](https://docs.microsoft.com/en-us/windows/wsl/wsl2-install) for
-more information. Once you have WSL2 support enabled you will need to install an
-instance of Linux. We recommend installing Ubuntu.
+On Windows 11, follow the [WSL2 installation instructions](https://learn.microsoft.com/en-us/windows/wsl/install)
+and install a Linux distribution. We recommend Ubuntu. In your WSL shell,
+follow the [Linux](#linux) instructions below.
 
-Next, follow the instructions for Linux inside your WSL2 Linux installation to
-finish setting up the environment.
-
-Finally, you'll need to install `fwup` using Chocolatey. See the [chocolatey
-install guide](https://chocolatey.org/install) for help installing Chocolatey on
-your system. With Chocolatey installed, run the following from a Powershell:
+You also need `fwup.exe` on the Windows side. If you use
+[Chocolatey](https://chocolatey.org/install), run the following from PowerShell:
 
 ```powershell
 choco install fwup /y
 ```
 
-When running on WSL2, Nerves uses the Linux version of `fwup` for building the
-firmware files and the Windows version of `fwup` for burning firmware to SD
-cards. It is important that you install `fwup` in both environments.
+Nerves builds firmware with Linux `fwup` and writes it to SD cards with Windows
+`fwup.exe`. Both must meet the version requirement below and be available from
+your WSL shell.
 
 ## Linux
 
@@ -95,46 +81,16 @@ sudo apt update
 sudo apt install build-essential automake autoconf git squashfs-tools pkg-config curl libmnl-dev libnl-genl-3-dev libssl-dev libncurses-dev help2man libconfuse-dev libarchive-dev file unzip libgnutls28-dev libcrypt-dev
 ```
 
-Then install [fwup](https://github.com/fwup-home/fwup) using `asdf` or manually
-from source. Nerves uses `fwup` in the build process to create firmware images.
-Here are the `asdf` instructions:
-
-```bash
-asdf plugin add fwup https://github.com/fwup-home/asdf-fwup.git
-asdf install fwup latest
-asdf set -u fwup latest
-```
-
 ### Fedora
 
 ```bash
 sudo dnf install @development-tools automake autoconf git squashfs-tools pkgconf-pkg-config curl libmnl-devel openssl-devel ncurses-devel help2man libconfuse-devel libarchive-devel
 ```
 
-Then install [fwup](https://github.com/fwup-home/fwup) using `asdf` or manually
-from source. Nerves uses `fwup` in the build process to create firmware images.
-Here are the `asdf` instructions:
-
-```bash
-asdf plugin add fwup https://github.com/fwup-home/asdf-fwup.git
-asdf install fwup latest
-asdf set -u fwup latest
-```
-
 ### Arch
 
 ```bash
 yay -S base-devel ncurses5-compat-libs git squashfs-tools curl wget bc cpio
-```
-
-Then install [fwup](https://github.com/fwup-home/fwup) using `asdf` or manually
-from source. Nerves uses `fwup` in the build process to create firmware images.
-Here are the `asdf` instructions:
-
-```bash
-asdf plugin add fwup https://github.com/fwup-home/asdf-fwup.git
-asdf install fwup latest
-asdf set -u fwup latest
 ```
 
 ### NixOS
@@ -183,14 +139,45 @@ include the same packages listed under `buildInputs` in the
 If these instructions aren't accurate, please consider [sending us an improvement to this
 page](https://github.com/nerves-project/nerves/blob/main/guides/introduction/installation.md).
 
+## fwup
+
+Nerves 2 requires `fwup` version **1.12 or later in the 1.x series** (`~> 1.12`).
+If your platform instructions didn't already install it, install
+[asdf](https://asdf-vm.com/) or [mise](https://mise.jdx.dev/) first, then use
+one of the recipes below. You can also install [fwup](https://github.com/fwup-home/fwup)
+from source.
+
+With `asdf`:
+
+```bash
+asdf plugin add fwup https://github.com/fwup-home/asdf-fwup.git
+asdf install fwup latest
+asdf set -u fwup latest
+```
+
+With `mise`:
+
+```bash
+mise plugin install fwup https://github.com/fwup-home/asdf-fwup.git
+mise use -g fwup@latest
+```
+
+Run `fwup --version` to check your installation. On WSL2, also run
+`fwup.exe --version` from your WSL shell and check that both meet the same
+requirement. If the Windows package is too old, check the
+[fwup releases](https://github.com/fwup-home/fwup/releases).
+
+For targets with a SquashFS root filesystem, use **SquashFS tools 4.5 or
+later**. Run `command -v sqfstar` to verify that the executable Nerves uses is
+on your `PATH`. On macOS, the Homebrew `squashfs` package provides it; most
+Linux distributions call the package `squashfs-tools`.
+
 ## All platforms
 
-Then install the required versions of Erlang/OTP and Elixir. We highly recommend
-using a tool manager like [asdf](asdf-vm.com). Please refer to your tool
-manager's installation directions for setting it up.
-
-After you've installed a tool manager, run the following to install Erlang/OTP
-and Elixir:
+Install Erlang/OTP and Elixir with [asdf](https://asdf-vm.com/) or
+[mise](https://mise.jdx.dev/). Follow your tool manager's setup instructions
+first if you haven't installed it yet. If you're using the Nix shell above,
+skip the tool manager commands and continue with the Mix tools below.
 
 > #### Debian/Ubuntu {: .tip}
 >
@@ -203,10 +190,11 @@ and Elixir:
 
 > #### Different Erlang/Elixir versions {: .tip}
 >
-> It's possible to use different Erlang and Elixir versions with Nerves. The
-> latest official Nerves systems are compatible with the versions below. In
-> general, differences in patch releases are harmless. Nerves detects
-> configurations that might not work at compile time.
+> Nerves 2 requires Erlang/OTP 27 or later. The host Erlang/OTP major version
+> must match the one in your Nerves system, and your Elixir build must be
+> compiled for that same OTP major. The examples below use OTP 29 and Elixir
+> 1.20 for the Getting Started project. If you choose a different target or
+> system version, check that system's release notes for its OTP version.
 
 <!-- tabs-open -->
 
@@ -252,12 +240,11 @@ mix local.rebar
 If you have your own version of `rebar3` in your path, be sure that it is
 up-to-date.
 
-You can now add the `nerves_bootstrap` archive to your Mix environment. This
-archive allows Nerves to bootstrap the Mix environment, ensuring that your code
-is properly compiled using the right cross-compiler for the target. The
-`nerves_bootstrap` archive also includes a project generator, which you can use
-to create new Nerves projects. To install the `nerves_bootstrap` archive:
+Install Nerves Bootstrap. It sets up Mix for cross-compilation and provides
+the `mix nerves.new` project generator.
 
 ```bash
 mix archive.install hex nerves_bootstrap
 ```
+
+Continue with [Getting Started](getting-started.html).

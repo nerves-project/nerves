@@ -28,7 +28,7 @@ the first OS processes and lets Erlang and Elixir take over from there. Not to
 fear, if you need something from Linux, Nerves provides a way to use most of the
 packages available through [Buildroot](https://buildroot.org).
 
-## Nerves Desktop and Nerves Burner
+## Nerves Desktop and Nerves Burner
 
 Looking for the fastest ways to get started with discovering Nerves? Then we highly recommend looking at the [Nerves Desktop](https://github.com/nerves-project/nerves_desktop) GUI or the [Nerves Burner](https://github.com/nerves-project/nerves_burner) commandline. Nerves Desktop uses Nerves Burner behind the scenes and also adds discovery, over-the-air firmware updates, and shell access.
 
@@ -42,7 +42,7 @@ This is what [Nerves Burner](https://github.com/nerves-project/nerves_burner) lo
 
 ![Nerves burner demo](https://raw.githubusercontent.com/nerves-project/nerves_burner/refs/heads/main/demo.gif)
 
-## Nerves + Livebook
+## Nerves Livebook
 
 A great path to exploring Nerves for the first time is by setting up the
 [Nerves Livebook project](https://github.com/nerves-livebook/nerves_livebook).
@@ -69,19 +69,24 @@ configured for running Nerves. Come back here when you're done!
 
 Let's get you set up and through your first `Hello World` moment. If you already have some experience with Nerves, you should skip this section and go straight to the core documentation.
 
-We will start by creating a new Nerves project. The `nerves.new` project generator can be called
-from anywhere and can take either an absolute path or a relative path.
+We'll create a Nerves 2 project for the Raspberry Pi Zero 2 W using its 64-bit
+system (`rpi0_2`). If you have a different board, use its
+[target name](supported-targets.html) here and in the commands that follow.
 
-``` bash
-mix nerves.new hello_nerves
+```bash
+mix nerves.new hello_nerves --prerelease --target rpi0_2
 ```
+
+`--prerelease` selects the Nerves 2 template. The `--target` option limits the
+generated project's system dependencies to the board you chose; it doesn't set
+`MIX_TARGET` in your shell.
 
 Nerves will generate the required files and directory structure for your application. We'll give more details about them in the [Anatomy of a Nerves project](#anatomy-of-a-nerves-project) section.
 
-As described by the project generator, the next step is to change to the project
-directory, choose a target, and fetch the target-specific dependencies.
-
-What is a target? It is the platform for which your firmware is built (for example, a Raspberry Pi Zero 2W). The firmware is a binary image containing both the Linux operating system we need, as well as your Nerves project. This is what we will build with Nerves and then flash on the target. For the rest of this section, we will assume that you are working with a Raspberry Pi board, but the instructions apply to other targets as well. If you ever get confused about the terms we use in this guide, we've consolidated a list of [common terms](#common-terms) for you.
+A target is the platform for which you build firmware. Nerves packages your
+application and the Linux system it runs on into a `.fw` bundle, which you can
+burn to a card or upload to a running device. See [Common terms](#common-terms)
+for the difference between a firmware bundle and a firmware image.
 
 In the introduction, we mentioned that Nerves uses Linux as its foundation. But we don't use a pre-existing Linux distribution, instead, we use a `build system` to compile only what we need, that is what [Buildroot](https://buildroot.org) is for. It allows us to use just the right amount of Linux software we need to keep our images as small as possible. Don't worry, you don't need to understand how Buildroot works at this point, but in order to be able to continue, you need to know which `Nerves System` you will need for your target.
 
@@ -107,9 +112,14 @@ Raspberry Pi 5 | [nerves_system_rpi5](https://github.com/nerves-project/nerves_s
 > use for each of the boards that Nerves supports. The default target is `host`
 > unless you specify a different target in your environment. If you are not using a Raspberry Pi to follow this guide, you should go take a look and identify the system you need. What is relevant at this point is what's in the `tag` column.
 
-Since the Raspberry Pi Zero 2W is the cheapest device you can find that supports Nerves, we will assume that's the target you are using for the rest of this guide. We will use the 64 bits flavour of the system, hence using the tag `rpi0_2` throughout this guide.
-
 The target is chosen using a shell environment variable called `MIX_TARGET`. Do not forget to replace the `rpi0_2` in the examples below with the right `tag` for your target.
+
+Fetch the project's dependencies:
+
+```bash
+cd hello_nerves
+mix deps.get
+```
 
 > #### MIX_TARGET Pro tip {: .tip}
 >
@@ -127,14 +137,21 @@ The target is chosen using a shell environment variable called `MIX_TARGET`. Do 
 > deploy updated firmware from the latter, all without having to modify the
 > `MIX_TARGET` variable in your shell.
 
-Let's get all the dependencies that our system needs.
+### Before building firmware
+
+The generated project's `config/target.exs` looks for SSH public keys in
+`~/.ssh` and stops the firmware build if it finds none. If you don't already
+have a standard Ed25519, ECDSA, or RSA key pair, run this on the build host and
+accept the default file location:
 
 ```bash
-cd hello_nerves
-mix deps.get
+ssh-keygen -t ed25519
 ```
 
-You should now have installed all the dependencies required! If you encounter any issues at this point, make sure you've followed the [Installation Guide](installation.html) properly. It's time to build our first firmware with:
+If your public key is stored under a different name, adjust the key lookup in
+`config/target.exs`. Only the public key goes into the firmware.
+
+Now build your first firmware:
 
 ```bash
 MIX_TARGET=rpi0_2 mix firmware
@@ -142,13 +159,14 @@ MIX_TARGET=rpi0_2 mix firmware
 
 Nerves automatically downloads the compilers and other tools needed to create the firmware. Downloads are cached in `~/.nerves` or under `$XDG_DATA_HOME/nerves` if you have that set.
 
-After a couple minutes, you should see the following message:
+When the build finishes, Nerves prints a success message and the path to the
+`.fw` bundle. For this project, the output looks like this (path shortened):
 
 ```plain
 Firmware built successfully! 🎉
 
-Now you may install it to a MicroSD card using `mix burn` or upload it
-to a device with `mix upload` or `mix firmware.gen.script`+`./upload.sh`.
+Now you may install it to a MicroSD card using `mix burn` or upload it to a
+device with `mix upload`.
 ```
 
 It's time to burn our firmware and try it out on our Raspberry Pi! 🔥
@@ -166,15 +184,13 @@ MIX_TARGET=rpi0_2 mix burn
 >
 > Most MicroSD cards should be suitable, but in case you have issues with your Raspberry Pi booting with it, check if there is not a compatibility issue by reading the [SD Cards](https://www.raspberrypi.com/documentation/computers/getting-started.html#recommended-sd-cards) section of the official documentation and search online for best brands and models for your board.
 
-Nerves should automatically discover the right drive to flash the image and ask you to confirm. If you have more than one device available, Nerves might get confused and fail here. In that case, check the [Create a bootable SD card](#create-a-bootable-sd-card) section for more guidance. But here is an example of what you should see:
+If Nerves finds a single drive, it asks you to confirm. If it finds several
+drives, it lists them and asks you to select one. Check the drive path and
+capacity before proceeding. If your card isn't listed, see
+[Create a bootable SD card](using-nerves.html#create-a-bootable-sd-card).
+With one drive, the prompt looks like:
 
 ```plain
-==> hello_nerves
-
-Nerves environment
-  MIX_TARGET:   rpi0_2
-  MIX_ENV:      dev
-
 Use XX.X GiB memory card found at /dev/sdX? [Yn]
 ```
 
@@ -184,7 +200,10 @@ Before you boot it, we need to choose a way to connect with it once Nerves is la
 
 ## Connecting to Nerves via USB
 
-By default, on most systems, Nerves provides an [ethernet over USB interface](https://en.wikipedia.org/wiki/Ethernet_over_USB) interface. It means that you just need to plug your Pi to your computer with the appropriate USB cable to be able to interact with it. Once it is booted, you will see a new network interface created on your own computer with an IP assigned. If you run into some issues trying to connect with USB, check the [USB Data Cable](#usb-data-cable) section to help you as it might be related to the cable you are using.
+The `rpi0_2` system provides [Ethernet over USB](https://en.wikipedia.org/wiki/Ethernet_over_USB).
+Connect the Pi's USB data port to your computer. Once the Pi boots, your
+computer should see a new network interface with an IP address. If it doesn't,
+see [USB data cable](connecting-to-a-nerves-target.html#usb-data-cable).
 
 Once it is booted, you can access your Raspberry Pi with the following command:
 
@@ -194,10 +213,14 @@ ssh nerves.local
 
 Be patient though, as it can take 30 seconds or more at first boot. You can run `ping nerves.local` to know when your Pi is up and running.
 
-The way Nerves does this is by copying your ssh public keys in the firmware and setting all up with [Vintage Net Direct](https://github.com/nerves-networking/vintage_net_direct), one of the supported [Vintage Net](https://github.com/nerves-networking/vintage_net) configurations.
+The generated project configures Ethernet over USB with
+[Vintage Net Direct](https://github.com/nerves-networking/vintage_net_direct).
 
 > #### SSH public keys {: .info}
-> Since Nerves copies your SSH public keys in the firmware image, make sure you use the same computer to create the firmware and to connect to the device. Otherwise, you will be met with a login prompt.
+> You can connect from any computer that has the private key matching an
+> authorized public key in the firmware. It doesn't have to be the computer
+> that built the firmware. If SSH reports `Permission denied (publickey)`,
+> check which key your SSH client is offering.
 
 > #### I can't reach nerves.local {: .warning}
 > If for some reason you can't reach `nerves.local`, check your operating system's network settings. You should see a network interface with an IP address starting with `172.31.`. Check the details of that interface and in the `DHCP` settings, check for the `gateway` IP address, this is your target's IP and you can `ssh` to that IP instead of `nerves.local`.
@@ -292,117 +315,43 @@ Now that we have managed to boot our Pi with our own firmware, let's see what a 
 
 ```plain
 hello_nerves
-├── config
-├── lib
+├── config/
+├── lib/
 ├── mix.exs
 ├── README.md
-├── test
-└── rootfs-overlay
+├── rel/
+│   └── vm.args.eex
+├── test/
+└── rootfs_overlay/
     └── etc
         └── iex.exs
 ```
 
-The `mix.exs` is where we make the link between our firmware and the Nerves System that is needed for our target.
+The generated `mix.exs` lists Nerves itself and the system package for the
+selected board. Here's an excerpt from the project for `rpi0_2` (other
+dependencies are omitted):
 
 ```elixir
-defmodule HelloNerves.MixProject do
-  use Mix.Project
-
-  @app :hello_nerves
-  @version "0.1.0"
-  @all_targets [
-    :rpi,
-    :rpi0,
-    :rpi0_2,
-    :rpi2,
-    :rpi3,
-    :rpi3a,
-    :rpi4,
-    :rpi5,
-    :bbb,
-    :osd32mp1,
-    :x86_64,
-    :grisp2,
-    :mangopi_mq_pro
+defp deps do
+  [
+    {:nerves, "~> 2.0.0-pre.14", runtime: false},
+    # ...
+    {:nerves_system_rpi0_2, "~> 2.2", runtime: false, targets: :rpi0_2}
   ]
-
-  def project do
-    [
-      app: @app,
-      version: @version,
-      elixir: "~> 1.17",
-      archives: [nerves_bootstrap: "~> 1.15"],
-      start_permanent: Mix.env() == :prod,
-      deps: deps(),
-      releases: [{@app, release()}],
-      preferred_cli_target: [run: :host, test: :host]
-    ]
-  end
-
-  # Run "mix help compile.app" to learn about applications.
-  def application do
-    [
-      extra_applications: [:logger, :runtime_tools],
-      mod: {HelloNerves.Application, []}
-    ]
-  end
-
-  # Run "mix help deps" to learn about dependencies.
-  defp deps do
-    [
-      # Dependencies for all targets
-      {:nerves, "~> 1.10", runtime: false},
-      {:shoehorn, "~> 0.9.1"},
-      {:ring_logger, "~> 0.11.0"},
-      {:toolshed, "~> 0.4.0"},
-
-      # Allow Nerves.Runtime on host to support development, testing and CI.
-      # See config/host.exs for usage.
-      {:nerves_runtime, "~> 0.13.0"},
-
-      # Dependencies for all targets except :host
-      {:nerves_pack, "~> 0.7.1", targets: @all_targets},
-
-      # ...
-      {:nerves_system_rpi, "~> 1.24", runtime: false, targets: :rpi},
-      {:nerves_system_rpi0, "~> 1.24", runtime: false, targets: :rpi0},
-      {:nerves_system_rpi0_2, "~> 1.24", runtime: false, targets: :rpi0_2},
-      {:nerves_system_rpi2, "~> 1.24", runtime: false, targets: :rpi2},
-      {:nerves_system_rpi3, "~> 1.24", runtime: false, targets: :rpi3},
-      {:nerves_system_rpi3a, "~> 1.24", runtime: false, targets: :rpi3a},
-      {:nerves_system_rpi4, "~> 1.24", runtime: false, targets: :rpi4},
-      {:nerves_system_rpi5, "~> 0.2", runtime: false, targets: :rpi5},
-      {:nerves_system_bbb, "~> 2.19", runtime: false, targets: :bbb},
-      {:nerves_system_osd32mp1, "~> 0.15", runtime: false, targets: :osd32mp1},
-      {:nerves_system_x86_64, "~> 1.24", runtime: false, targets: :x86_64},
-      {:nerves_system_grisp2, "~> 0.8", runtime: false, targets: :grisp2},
-      {:nerves_system_mangopi_mq_pro, "~> 0.6", runtime: false, targets: :mangopi_mq_pro}
-    ]
-  end
-
-  def release do
-    [
-      overwrite: true,
-      #...
-      cookie: "#{@app}_cookie",
-      include_erts: &Nerves.erts/0,
-      steps: [&Nerves.init_release/1, :assemble],
-      strip_beams: Mix.env() == :prod or [keep: ["Docs"]]
-    ]
-  end
 end
-
 ```
 
-As you can see in the `@all_targets` global variable and in the `deps` function, we list all the official Nerves Systems, but only the one selected with `MIX_TARGET` as explained above will be used when you build your firmware.
+The system dependency applies when `MIX_TARGET` is `rpi0_2`, not when you
+build or test for `host`. Add any other libraries you need in `deps/0`, just as
+you would in any Elixir project. The generated `release/0` uses the target
+runtime (`Nerves.erts/0`) and prepares the release for firmware assembly
+(`Nerves.init_release/1`).
 
-Just like any Elixir project, `deps` is where you can add additional dependencies that you need.
-
-The `application` function is where you describe your whole application. The `:mod` key let's you define the module that will be invoked when the application is started. At this point in your Nerves journey, this is the only part that matters, but you're welcome to read more about the `application` function by running `mix help compile.app` in your terminal.
-
-The module named `HelloNerves.Application` is located in the project's `lib/hello_nerves` directory.
-
-If you have any experience with Elixir, this should feel like home. A Nerves Application is just a good old [Elixir OTP application](https://elixir.hexdocs.pm/Application.html) where we implement the `Application` behaviour. The `start/2` callback starts a supervison tree, just like any other [Elixir OTP application](https://elixir.hexdocs.pm/Application.html).
+In `application/0`, the `:mod` entry points to `HelloNerves.Application` in
+`lib/hello_nerves/application.ex`. Its `start/2` callback starts your
+supervision tree, just like any other [Elixir OTP application](https://elixir.hexdocs.pm/Application.html).
+The `rootfs_overlay` directory holds files to copy into the device's root
+filesystem, such as the generated `etc/iex.exs`.
 
 ## Updating your firmware
 
