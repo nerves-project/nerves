@@ -45,7 +45,8 @@ including:
 * [Elixir Nx](https://github.com/elixir-nx/nx) for numerical computing and
   machine learning
 * [Livebook](https://livebook.dev/) for interactive code notebooks on your device
-* [Scenic](https://github.com/boydm/scenic) for local on-screen user interfaces
+* [Emerge](https://hex.pm/packages/emerge) for local on-screen user interfaces
+* [Web Kiosk](https://github.com/nerves-web-kiosk/kiosk_demo) for browser-based local user interfaces
 
 Or just keep it simple and use whatever libraries you need from the
 [Hex package manager](https://hex.pm/). Nerves only includes what you use so
