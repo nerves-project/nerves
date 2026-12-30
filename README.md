@@ -40,13 +40,14 @@ While the Nerves project provides base runtime libraries for hardware access and
 network configuration, nearly all of the Elixir ecosystem is available,
 including:
 
-* [Phoenix](https://www.phoenixframework.org/) and LiveView for interactive
-  local web user interfaces
-* [Elixir Nx](https://github.com/elixir-nx/nx) for numerical computing and
+* [Phoenix](https://www.phoenixframework.org/) and
+  [LiveView](https://hex.pm/packages/phoenix_live_view) for interactive local
+  web user interfaces
+* [Elixir Nx](https://hex.pm/packages/nx) for numerical computing and
   machine learning
-* [Livebook](https://livebook.dev/) for interactive code notebooks on your device
-* [Emerge](https://hex.pm/packages/emerge) for local on-screen user interfaces
-* [Web Kiosk](https://github.com/nerves-web-kiosk/kiosk_demo) for browser-based local user interfaces
+* [Livebook](https://hex.pm/packages/livebook) for interactive code notebooks on your device
+* [Emerge](https://hex.pm/packages/emerge) for declarative on-screen user interfaces
+* [Web Kiosk](https://github.com/nerves-web-kiosk/kiosk_demo) for browser-based on-screen user interfaces
 
 Or just keep it simple and use whatever libraries you need from the
 [Hex package manager](https://hex.pm/). Nerves only includes what you use so
@@ -77,12 +78,13 @@ since they're so commonly used in conjunction with the core libraries and tools.
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
+| **[Alarmist](https://hex.pm/packages/alarmist)** | Set, manage, and subscribe to alarms on the BEAM | ![Hex.pm](https://img.shields.io/hexpm/v/alarmist.svg) |
 | **[Erlinit](https://github.com/nerves-project/erlinit)** | Replacement for /sbin/init that launches an Erlang/OTP Release | ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/nerves-project/erlinit?sort=semver) |
-| **[Nerves.Bootstrap](https://github.com/nerves-project/nerves_bootstrap)** | The Nerves new project generator and low level hooks into Mix | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_bootstrap.svg)](https://hex.pm/packages/nerves_bootstrap) |
-| **[Nerves.Runtime](https://github.com/nerves-project/nerves_runtime)** | Small, general runtime utilities for Nerves devices | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_runtime.svg)](https://hex.pm/packages/nerves_runtime) |
-| **[NervesPack](https://github.com/nerves-project/nerves_pack)** | Initialization setup for Nerves devices | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_pack.svg)](https://hex.pm/packages/nerves_pack) |
-| **[NervesSystemBR](https://github.com/nerves-project/nerves_system_br)** | Buildroot based build platform for Nerves Systems | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_br.svg)](https://hex.pm/packages/nerves_system_br) |
-| **[RingLogger](https://github.com/nerves-project/ring_logger)** | A ring buffer backend for Elixir Logger with IO streaming | [![Hex.pm](https://img.shields.io/hexpm/v/ring_logger.svg)](https://hex.pm/packages/ring_logger) |
+| **[Nerves.Bootstrap](https://hex.pm/packages/nerves_bootstrap)** | The Nerves new project generator and low level hooks into Mix | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_bootstrap.svg) |
+| **[Nerves.Runtime](https://hex.pm/packages/nerves_runtime)** | Small, general runtime utilities for Nerves devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_runtime.svg) |
+| **[NervesPack](https://hex.pm/packages/nerves_pack)** | Initialization setup for Nerves devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_pack.svg) |
+| **[NervesSystemBR](https://hex.pm/packages/nerves_system_br)** | Buildroot based build platform for Nerves Systems | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_br.svg) |
+| **[RingLogger](https://hex.pm/packages/ring_logger)** | A ring buffer backend for Elixir Logger with IO streaming | ![Hex.pm](https://img.shields.io/hexpm/v/ring_logger.svg) |
 
 ### Example projects
 
@@ -99,51 +101,80 @@ community.
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[NervesSystemBBB](https://github.com/nerves-project/nerves_system_bbb)** | Base Nerves system configuration for the BeagleBone-based boards | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_bbb.svg)](https://hex.pm/packages/nerves_system_bbb) |
-| **[NervesSystemOSD32MP1](https://github.com/nerves-project/nerves_system_osd32mp1)** | Base system for Octavo OSD32MP1 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_osd32mp1.svg)](https://hex.pm/packages/nerves_system_osd32mp1) |
-| **[NervesSystemRPi](https://github.com/nerves-project/nerves_system_rpi)** | Base Nerves system configuration for the Raspberry Pi A+ and B+ | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi.svg)](https://hex.pm/packages/nerves_system_rpi) |
-| **[NervesSystemRPi0](https://github.com/nerves-project/nerves_system_rpi0)** | Base Nerves system configuration for the Raspberry Pi Zero and Zero W | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi0.svg)](https://hex.pm/packages/nerves_system_rpi0) |
-| **[NervesSystemRPi0_2](https://github.com/nerves-project/nerves_system_rpi0_2)** | Nerves system for the Raspberry Pi Zero 2 W | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi0_2.svg)](https://hex.pm/packages/nerves_system_rpi0_2) |
-| **[NervesSystemRPi2](https://github.com/nerves-project/nerves_system_rpi2)** | Base Nerves system configuration for the Raspberry Pi 2 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi2.svg)](https://hex.pm/packages/nerves_system_rpi2) |
-| **[NervesSystemRPi3](https://github.com/nerves-project/nerves_system_rpi3)** | Base Nerves system configuration for the Raspberry Pi 3 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi3.svg)](https://hex.pm/packages/nerves_system_rpi3) |
-| **[NervesSystemRPi3A](https://github.com/nerves-project/nerves_system_rpi3a)** | Nerves system for the Raspberry Pi 3 Model A+ w/ gadget mode and Raspberry Pi Zero 2 W | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi3a.svg)](https://hex.pm/packages/nerves_system_rpi3a) |
-| **[NervesSystemRPi4](https://github.com/nerves-project/nerves_system_rpi4)** | Base Nerves system configuration for the Raspberry Pi 4 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi4.svg)](https://hex.pm/packages/nerves_system_rpi4) |
-| **[NervesSystemRPi5](https://github.com/nerves-project/nerves_system_rpi5)** | Base Nerves system configuration for the Raspberry Pi 5 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi5.svg)](https://hex.pm/packages/nerves_system_rpi5) |
-| **[NervesSystemVultr](https://github.com/nerves-project/nerves_system_vultr)** | Experimental configuration for a Vultr cloud server | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_vultr.svg)](https://hex.pm/packages/nerves_system_vultr) |
-| **[NervesSystemX86_64](https://github.com/nerves-project/nerves_system_x86_64)** | Generic Nerves system configuration x86_64 based hardware | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_x86_64.svg)](https://hex.pm/packages/nerves_system_x86_64) |
-| **[NervesSystemGrisp2](https://github.com/nerves-project/nerves_system_grisp2)** |Base Nerves system configuration for the GRiSP 2 | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_grisp2.svg)](https://hex.pm/packages/nerves_system_grisp2) |
-| **[NervesSystemMangoPiMQPro](https://github.com/nerves-project/nerves_system_mangopi_mq_pro)** |Base Nerves system configuration for the MangoPi MQ-Pro | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_mangopi_mq_pro.svg)](https://hex.pm/packages/nerves_system_mangopi_mq_pro) |
-| **[NervesSystemQemuAarch64](https://github.com/nerves-project/nerves_system_qemu_aarch64)** | Base Nerves system configuration for the Qemu ARM system emulator | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_qemu_aarch64)](https://hex.pm/packages/nerves_system_qemu_aarch64) |
+| **[NervesSystemBBB](https://hex.pm/packages/nerves_system_bbb)** | Base Nerves system configuration for the BeagleBone-based boards | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_bbb.svg) |
+| **[NervesSystemOSD32MP1](https://hex.pm/packages/nerves_system_osd32mp1)** | Base system for Octavo OSD32MP1 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_osd32mp1.svg) |
+| **[NervesSystemRPi](https://hex.pm/packages/nerves_system_rpi)** | Base Nerves system configuration for the Raspberry Pi A+ and B+ | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi.svg) |
+| **[NervesSystemRPi0](https://hex.pm/packages/nerves_system_rpi0)** | Base Nerves system configuration for the Raspberry Pi Zero and Zero W | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi0.svg) |
+| **[NervesSystemRPi0_2](https://hex.pm/packages/nerves_system_rpi0_2)** | Nerves system for the Raspberry Pi Zero 2 W | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi0_2.svg) |
+| **[NervesSystemRPi2](https://hex.pm/packages/nerves_system_rpi2)** | Base Nerves system configuration for the Raspberry Pi 2 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi2.svg) |
+| **[NervesSystemRPi3](https://hex.pm/packages/nerves_system_rpi3)** | Base Nerves system configuration for the Raspberry Pi 3 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi3.svg) |
+| **[NervesSystemRPi3A](https://hex.pm/packages/nerves_system_rpi3a)** | Nerves system for the Raspberry Pi 3 Model A+ w/ gadget mode and Raspberry Pi Zero 2 W | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi3a.svg) |
+| **[NervesSystemRPi4](https://hex.pm/packages/nerves_system_rpi4)** | Base Nerves system configuration for the Raspberry Pi 4 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi4.svg) |
+| **[NervesSystemRPi5](https://hex.pm/packages/nerves_system_rpi5)** | Base Nerves system configuration for the Raspberry Pi 5 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_rpi5.svg) |
+| **[NervesSystemVultr](https://hex.pm/packages/nerves_system_vultr)** | Experimental configuration for a Vultr cloud server | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_vultr.svg) |
+| **[NervesSystemX86_64](https://hex.pm/packages/nerves_system_x86_64)** | Generic Nerves system configuration x86_64 based hardware | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_x86_64.svg) |
+| **[NervesSystemGrisp2](https://hex.pm/packages/nerves_system_grisp2)** | Base Nerves system configuration for the GRiSP 2 | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_grisp2.svg) |
+| **[NervesSystemMangoPiMQPro](https://hex.pm/packages/nerves_system_mangopi_mq_pro)** | Base Nerves system configuration for the MangoPi MQ-Pro | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_mangopi_mq_pro.svg) |
+| **[NervesSystemQemuAarch64](https://hex.pm/packages/nerves_system_qemu_aarch64)** | Base Nerves system configuration for the QEMU ARM system emulator | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_qemu_aarch64.svg) |
+| **[NervesSystemNPiIMX6ULL](https://hex.pm/packages/nerves_system_npi_imx6ull)** | Nerves system for the NPi i.MX6ULL | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_npi_imx6ull.svg) |
+| **[NervesSystemTrellis](https://hex.pm/packages/nerves_system_trellis)** | Nerves system for Trellis-based devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_trellis.svg) |
+
+### Kiosk systems
+
+| Name | Description | Release |
+| --- | --- | --- |
+| **[kiosk_system_qemu_aarch64](https://hex.pm/packages/kiosk_system_qemu_aarch64)** | Web kiosk system for QEMU ARM64 | ![Hex.pm](https://img.shields.io/hexpm/v/kiosk_system_qemu_aarch64.svg) |
+| **[kiosk_system_rpi4](https://hex.pm/packages/kiosk_system_rpi4)** | Web kiosk system for Raspberry Pi 4 | ![Hex.pm](https://img.shields.io/hexpm/v/kiosk_system_rpi4.svg) |
+| **[kiosk_system_rpi5](https://hex.pm/packages/kiosk_system_rpi5)** | Web kiosk system for Raspberry Pi 5 | ![Hex.pm](https://img.shields.io/hexpm/v/kiosk_system_rpi5.svg) |
 
 ### Networking
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[VintageNet](https://github.com/nerves-networking/vintage_net)** | Network configuration and management for Nerves | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net.svg)](https://hex.pm/packages/vintage_net) |
-| **[VintageNetWiFi](https://github.com/nerves-networking/vintage_net_wifi)** | WiFi networking for VintageNet | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_wifi.svg)](https://hex.pm/packages/vintage_net_wifi) |
-| **[VintageNetDirect](https://github.com/nerves-networking/vintage_net_direct)** | Direct network connection support for VintageNet | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_direct.svg)](https://hex.pm/packages/vintage_net_direct) |
-| **[VintageNetEthernet](https://github.com/nerves-networking/vintage_net_ethernet)** | Ethernet support for VintageNet | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_ethernet.svg)](https://hex.pm/packages/vintage_net_ethernet) |
-| **[VintageNetMobile](https://github.com/nerves-networking/vintage_net_mobile)** | Mobile connection support for VintageNet | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_mobile.svg)](https://hex.pm/packages/vintage_net_mobile) |
-| **[VintageNetQMI](https://github.com/nerves-networking/vintage_net_qmi)** | VintageNet technology support for QMI mobile connections | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_qmi.svg)](https://hex.pm/packages/vintage_net_qmi) |
-| **[VintageNetWireGuard](https://github.com/nerves-networking/vintage_net_wireguard)** | Wireguard VPN support | [![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_wireguard.svg)](https://hex.pm/packages/vintage_net_wireguard) |
+| **[VintageNet](https://hex.pm/packages/vintage_net)** | Network configuration and management for Nerves | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net.svg) |
+| **[VintageNetWiFi](https://hex.pm/packages/vintage_net_wifi)** | WiFi networking for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_wifi.svg) |
+| **[VintageNetDirect](https://hex.pm/packages/vintage_net_direct)** | Direct network connection support for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_direct.svg) |
+| **[VintageNetEthernet](https://hex.pm/packages/vintage_net_ethernet)** | Ethernet support for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_ethernet.svg) |
+| **[VintageNetMobile](https://hex.pm/packages/vintage_net_mobile)** | Mobile connection support for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_mobile.svg) |
+| **[VintageNetQMI](https://hex.pm/packages/vintage_net_qmi)** | VintageNet technology support for QMI mobile connections | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_qmi.svg) |
+| **[VintageNetWireGuard](https://hex.pm/packages/vintage_net_wireguard)** | Wireguard VPN support | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_wireguard.svg) |
+| **[VintageNetBridge](https://hex.pm/packages/vintage_net_bridge)** | Bridge networking for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_bridge.svg) |
+| **[VintageNetWizard](https://hex.pm/packages/vintage_net_wizard)** | Wi-Fi setup wizard for VintageNet | ![Hex.pm](https://img.shields.io/hexpm/v/vintage_net_wizard.svg) |
+| **[MdnsLite](https://hex.pm/packages/mdns_lite)** | Multicast DNS implementation in Elixir | ![Hex.pm](https://img.shields.io/hexpm/v/mdns_lite.svg) |
+| **[NervesDiscovery](https://hex.pm/packages/nerves_discovery)** | Discover Nerves devices using mDNS | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_discovery.svg) |
+| **[OneDHCPD](https://hex.pm/packages/one_dhcpd)** | DHCP server that serves a single address | ![Hex.pm](https://img.shields.io/hexpm/v/one_dhcpd.svg) |
+| **[QMI](https://hex.pm/packages/qmi)** | Elixir interface for Qualcomm modems | ![Hex.pm](https://img.shields.io/hexpm/v/qmi.svg) |
 
 ### Hardware access
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[Circuits.GPIO](https://github.com/elixir-circuits/circuits_gpio)** | Use GPIOs in Elixir | [![Hex.pm](https://img.shields.io/hexpm/v/circuits_gpio.svg)](https://hex.pm/packages/circuits_gpio) |
-| **[Circuits.I2C](https://github.com/elixir-circuits/circuits_i2c)** | Use I2C in Elixir | [![Hex.pm](https://img.shields.io/hexpm/v/circuits_i2c.svg)](https://hex.pm/packages/circuits_i2c) |
-| **[Circuits.SPI](https://github.com/elixir-circuits/circuits_spi)** | Communicate over SPI from Elixir | [![Hex.pm](https://img.shields.io/hexpm/v/circuits_spi.svg)](https://hex.pm/packages/circuits_spi) |
-| **[Circuits.UART](https://github.com/elixir-circuits/circuits_uart)** | Discover and use UARTs and serial ports in Elixir | [![Hex.pm](https://img.shields.io/hexpm/v/circuits_uart.svg)](https://hex.pm/packages/circuits_uart) |
+| **[Circuits.GPIO](https://hex.pm/packages/circuits_gpio)** | Use GPIOs in Elixir | ![Hex.pm](https://img.shields.io/hexpm/v/circuits_gpio.svg) |
+| **[Circuits.I2C](https://hex.pm/packages/circuits_i2c)** | Use I2C in Elixir | ![Hex.pm](https://img.shields.io/hexpm/v/circuits_i2c.svg) |
+| **[Circuits.SPI](https://hex.pm/packages/circuits_spi)** | Communicate over SPI from Elixir | ![Hex.pm](https://img.shields.io/hexpm/v/circuits_spi.svg) |
+| **[Circuits.UART](https://hex.pm/packages/circuits_uart)** | Discover and use UARTs and serial ports in Elixir | ![Hex.pm](https://img.shields.io/hexpm/v/circuits_uart.svg) |
+| **[Delux](https://hex.pm/packages/delux)** | Use LEDs as a user interface | ![Hex.pm](https://img.shields.io/hexpm/v/delux.svg) |
+| **[InputEvent](https://hex.pm/packages/input_event)** | Read Linux input events | ![Hex.pm](https://img.shields.io/hexpm/v/input_event.svg) |
+| **[Pinout](https://hex.pm/packages/pinout)** | Pinouts for embedded devices | ![Hex.pm](https://img.shields.io/hexpm/v/pinout.svg) |
+
+### Timekeeping
+
+| Name | Description | Release |
+| --- | --- | --- |
+| **[NervesTime](https://hex.pm/packages/nerves_time)** | Keep time in sync on Nerves devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_time.svg) |
+| **[NervesTimeZones](https://hex.pm/packages/nerves_time_zones)** | Time zones for Nerves | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_time_zones.svg) |
+| **[Zoneinfo](https://hex.pm/packages/zoneinfo)** | Elixir time zone support using OS zoneinfo files | ![Hex.pm](https://img.shields.io/hexpm/v/zoneinfo.svg) |
 
 ### SSH and Shell
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[NervesMOTD](https://github.com/nerves-project/nerves_motd)** | Message of the day for Nerves devices | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_motd.svg)](https://hex.pm/packages/nerves_motd) |
-| **[NervesSSH](https://github.com/nerves-project/nerves_ssh)** | Manage an SSH daemon and subsystems on Nerves devices | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_ssh.svg)](https://hex.pm/packages/nerves_ssh) |
-| **[SSHSubsystemFwup](https://github.com/nerves-project/ssh_subsystem_fwup)** | Erlang SSH Subsystem for Nerves firmware updates | [![Hex.pm](https://img.shields.io/hexpm/v/ssh_subsystem_fwup.svg)](https://hex.pm/packages/ssh_subsystem_fwup) |
-| **[Toolshed](https://github.com/elixir-toolshed/toolshed)** | A toolshed of shell-like IEx helpers | [![Hex.pm](https://img.shields.io/hexpm/v/toolshed.svg)](https://hex.pm/packages/toolshed) |
+| **[NervesMOTD](https://hex.pm/packages/nerves_motd)** | Message of the day for Nerves devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_motd.svg) |
+| **[NervesSSH](https://hex.pm/packages/nerves_ssh)** | Manage an SSH daemon and subsystems on Nerves devices | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_ssh.svg) |
+| **[SSHSubsystemFwup](https://hex.pm/packages/ssh_subsystem_fwup)** | Erlang SSH Subsystem for Nerves firmware updates | ![Hex.pm](https://img.shields.io/hexpm/v/ssh_subsystem_fwup.svg) |
+| **[Toolshed](https://hex.pm/packages/toolshed)** | A toolshed of shell-like IEx helpers | ![Hex.pm](https://img.shields.io/hexpm/v/toolshed.svg) |
+| **[Nerves MCP](https://hex.pm/packages/nerves_mcp)** | Connect AI assistants to Nerves devices over serial or SSH | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_mcp.svg) |
+| **[InteractiveCmd](https://hex.pm/packages/interactive_cmd)** | Run interactive shell commands from the BEAM | ![Hex.pm](https://img.shields.io/hexpm/v/interactive_cmd.svg) |
 
 ### Toolchain
 
@@ -154,16 +185,18 @@ other GCC toolchains.
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-|  **[nerves_toolchain_ctng](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_ctng)** | Crosstool-NG integration for building Nerves toolchains | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_ctng.svg)](https://hex.pm/packages/nerves_toolchain_ctng) |
-|  **[nerves_toolchain_aarch64_nerves_linux_gnu](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_aarch64_nerves_linux_gnu)** | 64-bit ARM toolchain | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_aarch64_nerves_linux_gnu.svg)](https://hex.pm/packages/nerves_toolchain_aarch64_nerves_linux_gnu) |
-|  **[nerves_toolchain_armv5_nerves_linux_musleabi](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_armv5_nerves_linux_musleabi)** | 32-bit ARM toolchain for older ARM processors | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv5_nerves_linux_musleabi.svg)](https://hex.pm/packages/nerves_toolchain_armv5_nerves_linux_musleabi) |
-|  **[nerves_toolchain_armv6_nerves_linux_gnueabihf](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_armv6_nerves_linux_gnueabihf)** | 32-bit ARM toolchain for Raspberry Pi A, B, and Zero | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv6_nerves_linux_gnueabihf.svg)](https://hex.pm/packages/nerves_toolchain_armv6_nerves_linux_gnueabihf) |
-|  **[nerves_toolchain_armv7_nerves_linux_gnueabihf](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_armv7_nerves_linux_gnueabihf)** | 32-bit ARM toolchain for most 32-bit ARMs | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv7_nerves_linux_gnueabihf.svg)](https://hex.pm/packages/nerves_toolchain_armv7_nerves_linux_gnueabihf) |
-|  **[nerves_toolchain_i586_nerves_linux_gnu](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_i586_nerves_linux_gnu)** | 32-bit Intel x86 toolchain | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_i586_nerves_linux_gnu.svg)](https://hex.pm/packages/nerves_toolchain_i586_nerves_linux_gnu) |
-|  **[nerves_toolchain_mipsel_nerves_linux_musl](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_mipsel_nerves_linux_musl)** | 32-bit MIPS toolchain | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_mipsel_nerves_linux_musl.svg)](https://hex.pm/packages/nerves_toolchain_mipsel_nerves_linux_musl) |
-|  **[nerves_toolchain_riscv64_nerves_linux_gnu](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_riscv64_nerves_linux_gnu)** | 64-bit RISC-V toolchain | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_riscv64_nerves_linux_gnu.svg)](https://hex.pm/packages/nerves_toolchain_riscv64_nerves_linux_gnu) |
-|  **[nerves_toolchain_x86_64_nerves_linux_musl](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_x86_64_nerves_linux_musl)** | 64-bit x86 toolchain using the musl libc | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_x86_64_nerves_linux_musl.svg)](https://hex.pm/packages/nerves_toolchain_x86_64_nerves_linux_musl) |
-|  **[nerves_toolchain_x86_64_nerves_linux_gnu](https://github.com/nerves-project/toolchains/tree/main/nerves_toolchain_x86_64_nerves_linux_gnu)** | 64-bit x86 toolchain using GNU libc | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_x86_64_nerves_linux_gnu.svg)](https://hex.pm/packages/nerves_toolchain_x86_64_nerves_linux_gnu) |
+|  **[nerves_toolchain_aarch64_nerves_linux_gnu](https://hex.pm/packages/nerves_toolchain_aarch64_nerves_linux_gnu)** | 64-bit ARM toolchain | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_aarch64_nerves_linux_gnu.svg) |
+|  **[nerves_toolchain_armv5_nerves_linux_musleabi](https://hex.pm/packages/nerves_toolchain_armv5_nerves_linux_musleabi)** | 32-bit ARM toolchain for older ARM processors | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv5_nerves_linux_musleabi.svg) |
+|  **[nerves_toolchain_armv6_nerves_linux_gnueabihf](https://hex.pm/packages/nerves_toolchain_armv6_nerves_linux_gnueabihf)** | 32-bit ARM toolchain for Raspberry Pi A, B, and Zero | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv6_nerves_linux_gnueabihf.svg) |
+|  **[nerves_toolchain_armv7_nerves_linux_gnueabihf](https://hex.pm/packages/nerves_toolchain_armv7_nerves_linux_gnueabihf)** | 32-bit ARM toolchain for most 32-bit ARMs | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv7_nerves_linux_gnueabihf.svg) |
+|  **[nerves_toolchain_i586_nerves_linux_gnu](https://hex.pm/packages/nerves_toolchain_i586_nerves_linux_gnu)** | 32-bit Intel x86 toolchain | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_i586_nerves_linux_gnu.svg) |
+|  **[nerves_toolchain_mipsel_nerves_linux_musl](https://hex.pm/packages/nerves_toolchain_mipsel_nerves_linux_musl)** | 32-bit MIPS toolchain | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_mipsel_nerves_linux_musl.svg) |
+|  **[nerves_toolchain_riscv64_nerves_linux_gnu](https://hex.pm/packages/nerves_toolchain_riscv64_nerves_linux_gnu)** | 64-bit RISC-V toolchain | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_riscv64_nerves_linux_gnu.svg) |
+|  **[nerves_toolchain_x86_64_nerves_linux_musl](https://hex.pm/packages/nerves_toolchain_x86_64_nerves_linux_musl)** | 64-bit x86 toolchain using the musl libc | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_x86_64_nerves_linux_musl.svg) |
+|  **[nerves_toolchain_x86_64_nerves_linux_gnu](https://hex.pm/packages/nerves_toolchain_x86_64_nerves_linux_gnu)** | 64-bit x86 toolchain using GNU libc | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_x86_64_nerves_linux_gnu.svg) |
+| **[nerves_toolchain_aarch64_nerves_linux_musl](https://hex.pm/packages/nerves_toolchain_aarch64_nerves_linux_musl)** | 64-bit ARM toolchain using musl | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_aarch64_nerves_linux_musl.svg) |
+| **[nerves_toolchain_armv7_nerves_linux_musleabihf](https://hex.pm/packages/nerves_toolchain_armv7_nerves_linux_musleabihf)** | 32-bit ARMv7 hard-float toolchain using musl | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_armv7_nerves_linux_musleabihf.svg) |
+| **[nerves_toolchain_riscv64_nerves_linux_musl](https://hex.pm/packages/nerves_toolchain_riscv64_nerves_linux_musl)** | 64-bit RISC-V toolchain using musl | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_toolchain_riscv64_nerves_linux_musl.svg) |
 
 ### Miscellaneous
 
@@ -172,8 +205,9 @@ other GCC toolchains.
 | **[boardid](https://github.com/nerves-project/boardid)** | Print out a platform-specific board serial number | ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/nerves-project/boardid?sort=semver) |
 | **[NervesFWLoaders](https://github.com/nerves-project/nerves_fw_loaders)** | A collection of firmware loaders for boards with internal storage | ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/nerves-project/nerves_fw_loaders?sort=semver) |
 | **[NervesHeart](https://github.com/nerves-project/nerves_heart)** | Erlang heartbeat support for Nerves | ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/nerves-project/nerves_heart?sort=semver) |
-| **[Shoehorn](https://github.com/nerves-project/shoehorn)** | Help handle OTP application failures and start order | [![Hex.pm](https://img.shields.io/hexpm/v/shoehorn.svg)](https://hex.pm/packages/shoehorn) |
-| **[UBootEnv](https://github.com/nerves-project/uboot_env)** | Read and write to U-Boot environment blocks | [![Hex.pm](https://img.shields.io/hexpm/v/uboot_env.svg)](https://hex.pm/packages/uboot_env) |
+| **[RamoopsLogger](https://hex.pm/packages/ramoops_logger)** | Send Elixir logs to Linux ramoops | ![Hex.pm](https://img.shields.io/hexpm/v/ramoops_logger.svg) |
+| **[Shoehorn](https://hex.pm/packages/shoehorn)** | Help handle OTP application failures and start order | ![Hex.pm](https://img.shields.io/hexpm/v/shoehorn.svg) |
+| **[UBootEnv](https://hex.pm/packages/uboot_env)** | Read and write to U-Boot environment blocks | ![Hex.pm](https://img.shields.io/hexpm/v/uboot_env.svg) |
 
 ### Upcoming
 
@@ -182,11 +216,11 @@ to promote to the above categories.
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[NervesLogging](https://github.com/nerves-project/nerves_logging)** | Route system log messages through the Elixir logger | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_logging.svg)](https://hex.pm/packages/nerves_logging) |
-| **[NervesUEvent](https://github.com/nerves-project/nerves_uevent)** | Simple UEvent monitor for detecting hardware and automatically loading drivers | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_uevent.svg)](https://hex.pm/packages/nerves_uevent) |
-| **[PropertyTable](https://github.com/jjcarstens/property_table)** | In-memory key-value store with subscriptions | [![Hex.pm](https://img.shields.io/hexpm/v/property_table.svg)](https://hex.pm/packages/property_table) |
+| **[NervesLogging](https://hex.pm/packages/nerves_logging)** | Route system log messages through the Elixir logger | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_logging.svg) |
+| **[NervesUEvent](https://hex.pm/packages/nerves_uevent)** | Simple UEvent monitor for detecting hardware and automatically loading drivers | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_uevent.svg) |
+| **[PropertyTable](https://hex.pm/packages/property_table)** | In-memory key-value store with subscriptions | ![Hex.pm](https://img.shields.io/hexpm/v/property_table.svg) |
 | **[nerves_initramfs](https://github.com/nerves-project/nerves_initramfs)** | An initramfs for early boot handling of Nerves devices | ![GitHub release (latest SemVer)](https://img.shields.io/github/v/release/nerves-project/nerves_initramfs?sort=semver) |
-| **[nerves_system_linter](https://github.com/nerves-project/nerves_system_linter)** | Mix task to check Nerves system configuration files | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_linter.svg)](https://hex.pm/packages/nerves_system_linter) |
+| **[nerves_system_linter](https://hex.pm/packages/nerves_system_linter)** | Mix task to check Nerves system configuration files | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_system_linter.svg) |
 | **[nerves_systems](https://github.com/nerves-project/nerves_systems)** | Build scripts for maintaining multiple repositories | _unreleased_ |
 
 <details>
@@ -194,9 +228,9 @@ to promote to the above categories.
 
 | Name | Description | Release |
 | -------------------------: | :------------------------------------------------------------------------------------------ | :-------------------------------------------------------- |
-| **[nerves_leds](https://github.com/nerves-project/nerves_leds)** | Functions to drive LEDs on embedded systems | [![Hex.pm](https://img.shields.io/hexpm/v/nerves_leds.svg)](https://hex.pm/packages/nerves_leds) |
-| **[system_registry](https://github.com/nerves-project/system_registry)** | Serial nested term storage and dispatch registry | [![Hex.pm](https://img.shields.io/hexpm/v/system_registry.svg)](https://hex.pm/packages/system_registry) |
-| **[system_registry_term_storage](https://github.com/nerves-attic/system_registry_term_storage)** | Simple term storage for SystemRegistry | [![Hex.pm](https://img.shields.io/hexpm/v/system_registry_term_storage.svg)](https://hex.pm/packages/system_registry_term_storage) |
+| **[nerves_leds](https://hex.pm/packages/nerves_leds)** | Functions to drive LEDs on embedded systems | ![Hex.pm](https://img.shields.io/hexpm/v/nerves_leds.svg) |
+| **[system_registry](https://hex.pm/packages/system_registry)** | Serial nested term storage and dispatch registry | ![Hex.pm](https://img.shields.io/hexpm/v/system_registry.svg) |
+| **[system_registry_term_storage](https://hex.pm/packages/system_registry_term_storage)** | Simple term storage for SystemRegistry | ![Hex.pm](https://img.shields.io/hexpm/v/system_registry_term_storage.svg) |
 | **[nerves_system_test](https://github.com/nerves-project/nerves_system_test)** | | |
 | **[nerves_test_server](https://github.com/nerves-project/nerves_test_server)** | | |
 
