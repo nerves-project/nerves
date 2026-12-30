@@ -125,8 +125,14 @@ defmodule Nerves.BuildAction.Firmware do
     validate!(build_plan)
     create_fw!(build_plan, opts)
 
-    MixUtils.success("Firmware built successfully!")
-    MixUtils.info("  #{opts[:firmware_path]}")
+    MixUtils.info("")
+    MixUtils.success("Firmware built successfully! 🎉")
+
+    MixUtils.info("""
+
+    Now you may install it to a MicroSD card using `mix burn` or upload it to a
+    device with `mix upload`.
+    """)
 
     :ok
   end
