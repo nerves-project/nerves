@@ -26,10 +26,10 @@
 *This is from the Nerves 2.0 development branch. This branch is ready for Nerves
 1.x use cases for Nerves users with a moderate amount of Nerves experience. Please
 see [Upgrading from v1.x to
-v2.0](https://nerves.hexdocs.pm/2.0.0-pre.12/updating-projects.html#updating-from-v1-x-to-v2-0).
+v2.0](guides/advanced/updating-projects.md#updating-from-v1x-to-v20).
 Nerves 2.0.0 has not been officially released yet, so it's possible for APIs to
 change. Documentation is lagging. If you're even a little unsure, please
-continue to use Nerves 1.x releases.*
+continue to use Nerves 1.x releases and the [stable documentation](https://nerves.hexdocs.pm/).*
 
 Nerves provides tooling and libraries for building small, self-contained
 software images using the rock-solid [Erlang virtual
@@ -208,52 +208,60 @@ https://github.com/nerves-project-attic.
 
 * macOS 15.3.2+ (Sequoia and later)
 * 64-bit Linux (tested on Debian / Ubuntu / Redhat / CentOS / Arch)
-* Windows 11 with [Windows Subsystem for Linux 2](https://msdn.microsoft.com/en-us/commandline/wsl/install_guide)
-* Elixir ~> 1.17
-* Erlang/OTP 26 or later
+* Windows 11 with [Windows Subsystem for Linux 2](https://learn.microsoft.com/en-us/windows/wsl/install)
+* Elixir 1.17 or later (see the installation guide for supported version pairs)
+* Erlang/OTP 27 or later, with the same OTP major version as your Nerves system
 
-See [Installation Docs](https://nerves.hexdocs.pm/installation.html) for
-software dependencies.
+See the [Installation guide](guides/introduction/installation.md) for software
+dependencies and the recommended Erlang/OTP and Elixir versions for the quickstart.
 
 ## Quick-Reference
 
 ### Generating a New Nerves Application
 
+After following the [Installation guide](guides/introduction/installation.md),
+use `--prerelease` to generate a Nerves 2 project. Replace `rpi0_2` with the
+[target](guides/core/supported-targets.md) for your board.
+
 ```bash
-mix nerves.new my_app
+mix nerves.new my_app --prerelease --target rpi0_2
+cd my_app
 ```
 
 ### Building Firmware
 
+Make sure you have an [SSH public key](guides/introduction/getting-started.md#before-building-firmware)
+before building for your device.
+
 ```bash
-export MIX_TARGET=rpi3
 mix deps.get      # Fetch the dependencies
+export MIX_TARGET=rpi0_2
 mix firmware      # Cross-compile dependencies and create a .fw file
 mix burn          # Burn firmware to an inserted SD card
 ```
 
-**Note:** The `mix burn` target uses `sudo` to be able to write to a
-MicroSD card on Linux. You will be asked for a password.
+**Note:** On Linux, `mix burn` uses `sudo` if it needs permission to write to
+the microSD card. You may be asked for a password.
 
-## Docs
+## Nerves 2 docs
 
-[Installation Docs](https://nerves.hexdocs.pm/installation.html)
+[Installation](guides/introduction/installation.md)
 
-[Getting Started](https://nerves.hexdocs.pm/getting-started.html)
+[Getting Started](guides/introduction/getting-started.md)
 
-[Frequently-Asked Questions](https://nerves.hexdocs.pm/faq.html)
+[Frequently-Asked Questions](guides/core/faq.md)
 
-[Systems](https://nerves.hexdocs.pm/systems.html)
+[Systems](guides/advanced/systems.md)
 
-[Targets](https://nerves.hexdocs.pm/supported-targets.html)
+[Targets](guides/core/supported-targets.md)
 
-[User Interfaces](https://nerves.hexdocs.pm/user-interfaces.html)
+[User Interfaces](guides/core/user-interfaces.md)
 
-[Advanced Configuration](https://nerves.hexdocs.pm/advanced-configuration.html)
+[Advanced Configuration](guides/advanced/advanced-configuration.md)
 
-[Compiling non-BEAM code](https://nerves.hexdocs.pm/compiling-non-beam-code.html)
+[Compiling non-BEAM code](guides/advanced/compiling-non-beam-code.md)
 
-[Customizing Systems](https://nerves.hexdocs.pm/customizing-systems.html)
+[Customizing Systems](guides/advanced/customizing-systems.md)
 
 ## Contributors
 
